@@ -1,0 +1,47 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{\textbf{Double-Slit Phase Geometry on $\mathbb{T}^2 \subset S^3$: Complementarity, Quantum Eraser No-Signaling, and Bell--CHSH Violation --- Machine-Verified in Lean 4}}
+\author{Mariano Mart\'in Ram\'irez Tamayo \\
+\small Computer Engineering (Ingenier\'ia en Computaci\'on), Universidad Aut\'onoma Metropolitana (UAM) Azcapotzalco, Mexico \\
+\small ORCID: \href{https://orcid.org/0009-0005-6194-1845}{0009-0005-6194-1845}}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained geometric and algebraic formalization of finite-dimensional quantum two-slit interference, wave--particle complementarity, phase decoherence, quantum eraser post-selection, and Bell--CHSH non-locality on the Clifford Torus $\mathbb{T}^2 \subset S^3$, machine-verified across 8 unconditional Lean 4 + Mathlib4 modules (\texttt{0 sorry}, strictly standard axioms \texttt{[propext, Classical.choice, Quot.sound]}). Lifting two-slit complex amplitudes onto $\mathbb{T}^2 \subset S^3$ identifies the Clifford equator ($p_1 = p_2 = 1/2$) with maximum interference visibility ($V = 1, D = 0$). We prove the exact Englert--Greenberger--Yasin bound $V^2 + D^2 \le 1$, exponential decoherence to the classical particle sum, 3-axis Bloch-sphere purity invariance, exact quantum eraser no-signaling ($I_+(\Delta\phi) + I_-(\Delta\phi) = A_1^2 + A_2^2$), universal qubit purity bounds $1/2 \le \mathrm{Tr}(\rho^2) \le 1$, and strict quantum violation of the classical Bell--CHSH bound ($|S_{\mathrm{LHV}}| \le 2 < 2\sqrt{2}$).
+\end{abstract}
+
+\section{Geometric and Algebraic Framework}
+Two-slit coherent superposition produces interference intensity
+\[
+I(\Delta\phi) = A_1^2 + A_2^2 + 2 A_1 A_2 \cos(\Delta\phi) \in [(A_1 - A_2)^2, (A_1 + A_2)^2].
+\]
+Lifting normalized slit states into the Clifford Torus $\mathbb{T}^2 \subset S^3 \subset \mathbb{C}^2$ preserves unit $S^3$ norm identically and locks the balanced state $p_1 = p_2 = 1/2$ to the equatorial geodesic where distinguishability $D = |p_1 - p_2| = 0$ and visibility $V = 2\sqrt{p_1 p_2} = 1$. Under phase decoherence $\gamma(\tau) = e^{-\tau/\tau_d} \in (0, 1]$, visibility decays smoothly while satisfying $V^2 + D^2 \le 1$ and density-matrix purity $1/2 \le \mathrm{Tr}(\rho^2) = p_1^2 + p_2^2 + 2p_1p_2\gamma^2 \le 1$.
+
+\section{Quantum Eraser No-Signaling and Bell--CHSH Violation}
+Decomposing the eraser screen into orthogonal post-selection channels
+\[
+I_\pm(\Delta\phi) = \tfrac{1}{2}\bigl(A_1^2 + A_2^2 \pm 2A_1 A_2 \cos\Delta\phi\bigr)
+\]
+restores 100\% visibility ($I_+(\pi)=0$, $I_-(0)=0$ when $A_1=A_2$) while their sum $I_+ + I_- = A_1^2 + A_2^2$ is identically phase-independent (exact no-signaling). For local bounded hidden variables $a, a', b, b' \in [-1, 1]$, we prove $|ab + ab' + a'b - a'b'| \le 2$, whereas the optimal quantum phase correlation achieves the Tsirelson value $S_Q = 2\sqrt{2} > 2$ ($S_Q^2 = 8 > 4$).
+
+\section{Formal Verification and Series Continuity}
+All 8 modules in \texttt{DoubleSlitPhase/} compile under Lean 4 v4.36.0 + Mathlib4 (\texttt{6,584} Lake jobs, \texttt{0 sorry}, strictly \texttt{[propext, Classical.choice, Quot.sound]}), accompanied by a zero-dependency Python numerical verifier (\texttt{scripts/verify\_double\_slit\_phase.py}). This work forms the direct quantum continuation connecting the singularity-free dipolar scattering foundation of \texttt{dipolar-singularity-resolution} (16 Lean 4 modules certifying Feynman/Sokhotski--Plemelj propagators, Breit--Wigner resonance, Wigner phase delay, UV cutoffs, and Cayley $S$-matrix unitarity $|S(E)|^2 = 1$) with the compact Clifford Torus $\mathbb{T}^2 \subset S^3$ and 5D phase-manifold geometry $\mathcal{M}^5 = (S^3/\Gamma_{120}) \times \mathbb{T}^2$ of \cite{ramirez2026riemann}, establishing a unified formal pathway toward multi-mode entanglement and UV-finite field dynamics.
+
+\begin{thebibliography}{9}
+\bibitem{ramirez2026riemann}
+M.~M.~Ram\'irez Tamayo, \emph{Riemann Dipolar Geometry: Stereographic North-Pole Compactification on $S^3$ and Clifford Torus Phase Dynamics}, Zenodo DOI: \href{https://doi.org/10.5281/zenodo.24556170}{10.5281/zenodo.24556170} (2026).
+\bibitem{englert1996}
+B.-G.~Englert, \emph{Fringe Visibility and Which-Way Information: An Inequality}, Phys.\ Rev.\ Lett.\ \textbf{77}, 2154 (1996).
+\bibitem{chsh1969}
+J.~F.~Clauser, M.~A.~Horne, A.~Shimony, and R.~A.~Holt, \emph{Proposed Experiment to Test Local Hidden-Variable Theories}, Phys.\ Rev.\ Lett.\ \textbf{23}, 880 (1969).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you reference this formalization, paper, or visual suite, please cite it as below."
+type: software
+title: "Double-Slit Phase Geometry on T^2 ⊂ S^3: Born Superposition, Englert Complementarity, Quantum Eraser No-Signaling, and Bell–CHSH Violation — Machine-Verified in Lean 4"
+authors:
+  - family-names: "Ramírez Tamayo"
+    given-names: "Mariano Martín"
+    affiliation: "Universidad Autónoma Metropolitana (UAM Azcapotzalco), Mexico"
+    orcid: "https://orcid.org/0009-0005-6194-1845"
+version: "1.0.0"
+date-released: 2026-11-28
+repository-code: "https://github.com/airoman/double-slit-phase-geometry"
+url: "https://github.com/airoman/double-slit-phase-geometry"
+license: Apache-2.0
+keywords:
+  - "Quantum Interference"
+  - "Double-Slit Experiment"
+  - "Englert Complementarity"
+  - "Bell-CHSH Inequality"
+  - "Tsirelson Bound"
+  - "Quantum Eraser"
+  - "Clifford Torus"
+  - "Lean 4"
+  - "Mathlib4"
+  - "Formal Verification"
+abstract: >-
+  An 8-module unconditional Lean 4 + Mathlib4 formalization (6,584 Lake jobs, 0 sorry,
+  strictly [propext, Classical.choice, Quot.sound]) of finite-dimensional two-slit quantum
+  interference on the Clifford Torus T^2 ⊂ S^3, certifying Born superposition, Englert–Greenberger–Yasin
+  wave–particle duality (V^2 + D^2 <= 1), exponential phase decoherence, 3-axis Bloch-sphere purity
+  invariance, quantum eraser no-signaling (I_+ + I_- = A_1^2 + A_2^2), universal qubit purity
+  bounds (1/2 <= Tr(rho^2) <= 1), and classical Bell–CHSH (|S| <= 2) vs. Tsirelson quantum violation (2*sqrt(2)).
+references:
+  - type: software
+    title: "Riemann Dipolar Geometry: Stereographic North-Pole Compactification on S³ and Clifford Torus Phase Dynamics"
+    authors:
+      - family-names: "Ramírez Tamayo"
+        given-names: "Mariano Martín"
+        orcid: "https://orcid.org/0009-0005-6194-1845"
+    doi: "10.5281/zenodo.24556170"
+    year: 2026

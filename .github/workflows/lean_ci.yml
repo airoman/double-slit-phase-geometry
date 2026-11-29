@@ -1,0 +1,81 @@
+name: Lean 4 & Python CI (8 Modules, Double-Slit Phase Geometry)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Fetch Mathlib cache and build
+        working-directory: lean_project
+        run: |
+          lake exe cache get
+          lake build
+
+      - name: Comprehensive forbidden-token audit (comment-stripped Lean code)
+        working-directory: lean_project
+        run: |
+          python3 - <<'EOF'
+          import glob, re, sys
+          pat = re.compile(r'\b(sorry|admit|axiom|native_decide|opaque|unsafe|constant|partial)\b|@\[extern')
+          files = sorted(glob.glob("DoubleSlitPhase/*.lean") + ["DoubleSlitPhase.lean"])
+          assert len(files) == 9, f"Expected 9 .lean files, found {len(files)}"
+          for p in files:
+              raw = open(p, encoding="utf-8").read()
+              assert len(raw.strip()) > 0, f"Empty Lean file: {p}"
+              code = re.sub(r'/-.*?-/', '', raw, flags=re.S)
+              code = re.sub(r'--.*', '', code)
+              m = pat.search(code)
+              if m:
+                  print(f"ERROR: Forbidden token '{m.group(0)}' in {p}")
+                  sys.exit(1)
+          print(f"CLEAN: 0 forbidden tokens across all {len(files)} non-empty Lean 4 files.")
+          EOF
+
+      - name: Strict canonical axiom whitelist audit
+        working-directory: lean_project
+        run: |
+          python3 - <<'EOF'
+          import re, subprocess, sys
+          audit_src = """
+          import DoubleSlitPhase
+          #print axioms DoubleSlitPhase.double_slit_phase_synthesis
+          #print axioms DoubleSlitPhase.bell_chsh_classical_bound
+          #print axioms DoubleSlitPhase.quantum_chsh_strictly_violates_classical
+          #print axioms DoubleSlitPhase.quantum_eraser_no_signaling_sum
+          #print axioms DoubleSlitPhase.qubit_purity_bounds
+          """
+          open("/tmp/ci_axiom_audit.lean", "w").write(audit_src)
+          out = subprocess.check_output(
+              ["lake", "env", "lean", "/tmp/ci_axiom_audit.lean"],
+              text=True, stderr=subprocess.STDOUT
+          )
+          print(out)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          matches = re.findall(r"depends on axioms:\s*\[([^\]]+)\]", out)
+          if len(matches) < 5:
+              print(f"ERROR: Expected >= 5 axiom lines, got {len(matches)}")
+              sys.exit(1)
+          for m in matches:
+              found = {a.strip() for a in m.split(",") if a.strip()}
+              extra = found - allowed
+              if extra:
+                  print(f"ERROR: Disallowed axioms found: {extra}")
+                  sys.exit(1)
+          print(f"STRICT AXIOM WHITELIST PASSED ({len(matches)} theorems verified <= {sorted(allowed)}).")
+          EOF
+
+      - name: Run pure-Python Double-Slit & Bell-CHSH verifier
+        run: python3 scripts/verify_double_slit_phase.py
