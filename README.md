@@ -1,6 +1,7 @@
 # Double-Slit Phase Geometry on $`\mathbb{T}^2 \subset S^3`$
 ### *Born Superposition, Englert Complementarity, Quantum Eraser No-Signaling, and Bell–CHSH Violation — Machine-Verified in Lean 4*
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24639898.svg)](https://doi.org/10.5281/zenodo.24639898)
 [![Lean 4](https://img.shields.io/badge/Lean%204-v4.36.0%20%2B%20Mathlib4-blue.svg)](lean_project/)
 [![Modules Verified](https://img.shields.io/badge/Modules-8%20Verified%20(0%20sorry)-brightgreen.svg)](lean_project/DoubleSlitPhase.lean)
 [![Axioms](https://img.shields.io/badge/Axioms-propext%20%7C%20Classical.choice%20%7C%20Quot.sound-informational.svg)](lean_project/DoubleSlitPhase.lean)
