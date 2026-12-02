@@ -1,0 +1,49 @@
+{
+  "title": "Double-Slit Phase Geometry on T^2 subset S^3: Born Superposition, Englert Complementarity, Quantum Eraser No-Signaling, and Bell-CHSH Violation — Machine-Verified in Lean 4",
+  "upload_type": "publication",
+  "description": "An 8-module unconditional Lean 4 + Mathlib4 formalization (6,584 Lake jobs, 0 sorry) of finite-dimensional two-slit quantum interference on the Clifford Torus T^2 subset S^3, certifying Born superposition, Englert wave-particle duality, decoherence, Bloch-sphere purity, quantum eraser no-signaling, and Bell-CHSH Tsirelson bounds.",
+  "creators": [
+    {
+      "name": "Ramírez Tamayo, Mariano Martín",
+      "affiliation": "Independent Researcher (Computer Engineering studies, Universidad Autónoma Metropolitana (UAM) Azcapotzalco, Mexico)",
+      "orcid": "0009-0005-6194-1845"
+    }
+  ],
+  "license": "apache-2.0",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "Dipolar Geometry",
+    "Quantum Interference",
+    "Double-Slit Experiment",
+    "Englert Complementarity",
+    "Bell-CHSH Inequality",
+    "Quantum Eraser",
+    "Clifford Torus",
+    "Lean 4",
+    "Formal Verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/airoman/dipolar-geometry",
+      "relation": "isPartOf",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24639842",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24639811",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24556170",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ],
+  "publication_type": "article"
+}

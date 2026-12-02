@@ -15,9 +15,9 @@ Two-slit quantum interference is the canonical manifestation of wave–particle 
 
 ---
 
-## 1. Introduction and Principal Formal Results
+## 1. Introduction: Branchless Phase Geometry & Principal Formal Results
 
-Representing a normalized two-path quantum state $`(\psi_1, \psi_2) \in \mathbb{C}^2`$ directly on the unit 3-sphere $`S^3`$ unifies interferometry, decoherence, and entanglement-based complementarity into finite-norm algebraic identities. Across our 8 Lean 4 modules, we formally certify five foundational pillars:
+Originating from the branchless unit-sphere and Clifford Torus ($`\mathbb{T}^2 \subset S^3`$) computation model of our unified [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry) series—where avoiding `if`-branch phase discontinuities and `NaN` poles unlocks lockstep GPU/SIMD execution—representing a normalized two-path quantum state $`(\psi_1, \psi_2) \in \mathbb{C}^2`$ directly on the unit 3-sphere $`S^3`$ unifies interferometry, decoherence, and entanglement-based complementarity into finite-norm algebraic identities. Across our 8 Lean 4 modules, we formally certify five foundational pillars:
 
 1. **Born Superposition & Exact Destructive Cancellation:** For amplitudes $`A_1, A_2 \ge 0`$ and relative phase $`\Delta\phi`$, intensity satisfies $`I(\Delta\phi) = A_1^2 + A_2^2 + 2 A_1 A_2 \cos(\Delta\phi) \in [(A_1 - A_2)^2, (A_1 + A_2)^2]`$, vanishing identically at $`I(A, A, \pi) = 0`$.
 2. **Englert–Greenberger–Yasin Complementarity & Bloch-Sphere Decoherence:** Fringe visibility $`V`$ and path distinguishability $`D`$ obey $`V^2 + D^2 \le 1`$ (with exact equality $`V^2 + D^2 = 1`$ for pure states), exponential phase damping $`\gamma(\tau) = e^{-\tau/\tau_d} \in (0,1]`$ recovers classical addition as $`\gamma \to 0`$, and unitary 3-axis Bloch rotations preserve $`x^2 + y^2 + z^2 = 1`$.

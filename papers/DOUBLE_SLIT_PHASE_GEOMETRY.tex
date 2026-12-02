@@ -19,7 +19,7 @@ We present a self-contained geometric and algebraic formalization of finite-dime
 \end{abstract}
 
 \section{Geometric and Algebraic Framework}
-Two-slit coherent superposition produces interference intensity
+Motivated by the same branchless, compact-norm computation principles developed for GPU shaders and 3D rotor pipelines in our unified \texttt{dipolar-geometry} archive (\url{https://github.com/airoman/dipolar-geometry}), lifting complex amplitudes onto $S^3$ avoids conditional phase-wrap branches while preserving 100\% algebraic exactness. Two-slit coherent superposition produces interference intensity
 \[
 I(\Delta\phi) = A_1^2 + A_2^2 + 2 A_1 A_2 \cos(\Delta\phi) \in [(A_1 - A_2)^2, (A_1 + A_2)^2].
 \]
@@ -33,7 +33,7 @@ I_\pm(\Delta\phi) = \tfrac{1}{2}\bigl(A_1^2 + A_2^2 \pm 2A_1 A_2 \cos\Delta\phi\
 restores 100\% visibility ($I_+(\pi)=0$, $I_-(0)=0$ when $A_1=A_2$) while their sum $I_+ + I_- = A_1^2 + A_2^2$ is identically phase-independent (exact no-signaling). For local bounded hidden variables $a, a', b, b' \in [-1, 1]$, we prove $|ab + ab' + a'b - a'b'| \le 2$, whereas the optimal quantum phase correlation achieves the Tsirelson value $S_Q = 2\sqrt{2} > 2$ ($S_Q^2 = 8 > 4$).
 
 \section{Formal Verification and Series Continuity}
-All 8 modules in \texttt{DoubleSlitPhase/} compile under Lean 4 v4.36.0 + Mathlib4 (\texttt{6,584} Lake jobs, \texttt{0 sorry}, strictly \texttt{[propext, Classical.choice, Quot.sound]}), accompanied by a zero-dependency Python numerical verifier (\texttt{scripts/verify\_double\_slit\_phase.py}). This work forms the direct quantum continuation connecting the singularity-free dipolar scattering foundation of \texttt{dipolar-singularity-resolution} (16 Lean 4 modules certifying Feynman/Sokhotski--Plemelj propagators, Breit--Wigner resonance, Wigner phase delay, UV cutoffs, and Cayley $S$-matrix unitarity $|S(E)|^2 = 1$) with the compact Clifford Torus $\mathbb{T}^2 \subset S^3$ and 5D phase-manifold geometry $\mathcal{M}^5 = (S^3/\Gamma_{120}) \times \mathbb{T}^2$ of \cite{ramirez2026riemann}, establishing a unified formal pathway toward multi-mode entanglement and UV-finite field dynamics.
+All 8 modules in \texttt{DoubleSlitPhase/} compile under Lean 4 v4.36.0 + Mathlib4 (\texttt{6,584} Lake jobs, \texttt{0 sorry}, strictly \texttt{[propext, Classical.choice, Quot.sound]}), accompanied by a zero-dependency Python numerical verifier (\texttt{scripts/verify\_double\_slit\_phase.py}). In plain terms, Lean~4 certifies as a deductive rule system all finite-dimensional algebraic and geometric identities of two-path superposition, Englert complementarity, Bloch purity, quantum-eraser no-signaling, and Tsirelson's $2\sqrt{2}$ bound; infinite-dimensional relativistic QFT and physical detector loophole hardware lie outside formal scope. This work forms the direct quantum continuation connecting the singularity-free dipolar scattering foundation of \texttt{dipolar-singularity-resolution} (16 Lean 4 modules certifying Feynman/Sokhotski--Plemelj propagators, Breit--Wigner resonance, Wigner phase delay, UV cutoffs, and Cayley $S$-matrix unitarity $|S(E)|^2 = 1$) with the compact Clifford Torus $\mathbb{T}^2 \subset S^3$ and 5D phase-manifold geometry $\mathcal{M}^5 = (S^3/\Gamma_{120}) \times \mathbb{T}^2$ of \cite{ramirez2026riemann}, establishing a unified formal pathway toward multi-mode entanglement and UV-finite field dynamics.
 
 \begin{thebibliography}{9}
 \bibitem{ramirez2026riemann}

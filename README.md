@@ -77,7 +77,8 @@ cd ..
 python3 scripts/verify_double_slit_phase.py
 ```
 
-### Manuscripts & Metadata
+### Manuscripts, Metadata & Dipolar Geometry Series
 - **English Edition:** [`PDF`](papers/DOUBLE_SLIT_PHASE_GEOMETRY.pdf) · [`Markdown`](papers/DOUBLE_SLIT_PHASE_GEOMETRY.md) · [`LaTeX (.tex)`](papers/DOUBLE_SLIT_PHASE_GEOMETRY.tex)
 - **Spanish Edition:** [`PDF (ES)`](papers/GEOMETRIA_DE_FASE_DOBLE_RENDIJA_ES.pdf) · [`Markdown (ES)`](papers/GEOMETRIA_DE_FASE_DOBLE_RENDIJA_ES.md)
-- **Citation & License:** [`CITATION.cff`](CITATION.cff) · [`LICENSE`](LICENSE) (Apache-2.0)
+- **Citation & License:** [`CITATION.cff`](CITATION.cff) · [`.zenodo.json`](.zenodo.json) · [`LICENSE`](LICENSE) (Apache-2.0)
+- **Umbrella & Companion Series:** Part of **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** alongside [`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution) (DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)), [`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders), [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry), [`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry), [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) (DOI [`10.5281/zenodo.24639811`](https://doi.org/10.5281/zenodo.24639811)), [`nbody-dipolar-phase-geometry`](https://github.com/airoman/nbody-dipolar-phase-geometry), [`navier-stokes-phase-geometry`](https://github.com/airoman/navier-stokes-phase-geometry), [`ramsey-dipolar-geometry`](https://github.com/airoman/ramsey-dipolar-geometry), and [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) (DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170)).
