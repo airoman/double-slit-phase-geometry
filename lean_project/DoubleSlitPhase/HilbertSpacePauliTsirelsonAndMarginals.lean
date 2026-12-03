@@ -4,9 +4,10 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic
+import DoubleSlitPhase.BellCHSHAndTsirelsonBound
 
 /-!
-# Module 9: Complex Hilbert Space, Pauli Tensor Observables, Tsirelson's Operator Theorem, and Bipartite `U(2)` Marginal No-Signaling
+# Module 9: Complex Hilbert Space, Classical Commuting (`≤ 2`) vs. Quantum Tsirelson (`≤ 2√2`) Operator Bounds, Pauli Saturation, and Bipartite `U(2)` Unconditional Marginal No-Signaling
 
 Upgrades the scalar envelope identities of Modules 1, 7, and 8 to genuine
 complex Hilbert-space operator mechanics (`0 sorry`, standard axioms only):
@@ -14,22 +15,26 @@ complex Hilbert-space operator mechanics (`0 sorry`, standard axioms only):
 1. **Complex Hilbert Space `ℂⁿ` Born Interference (`hilbert_born_superposition`):**
    For any two state vectors `ψ₁, ψ₂ : Fin n → ℂ` in arbitrary dimension `n`,
    `‖ψ₁ + ψ₂‖² = ‖ψ₁‖² + ‖ψ₂‖² + 2 Re ⟨ψ₁, ψ₂⟩`.
-2. **Tsirelson's Operator Bound in Arbitrary Dimension (`hilbert_tsirelson_operator_bound`):**
-   Via the Landau–Tsirelson sum-of-squares certificate in `(Fin n → ℂ)`, for ANY
-   Hermitian involutory operators `A₀, A₁, B₀, B₁` commuting across `(A, B)` and ANY
-   state `ψ : Fin n → ℂ`,
-   `|Re ⟨ψ, (A₀ B₀ + A₀ B₁ + A₁ B₀ - A₁ B₁) ψ⟩| ≤ 2 √2 ‖ψ‖²`
-   (hence `≤ 2 √2` for every unit state `‖ψ‖² = 1`).
+2. **Unified Classical (`≤ 2`) vs. Quantum Tsirelson (`≤ 2√2`) Bounds on `ℂⁿ`:**
+   - **Commuting / Jointly Diagonalizable Ceiling (`hilbert_commuting_diagonal_chsh_bound_two`):**
+     For any four observables `A₀, A₁, B₀, B₁` diagonalized in a common orthonormal basis
+     with eigenvalues in `[-1, 1]`, `|E_CHSH(ψ)| ≤ 2 ‖ψ‖²` (`≤ 2` for `‖ψ‖² = 1`).
+   - **Non-Commuting Quantum Operator Ceiling (`hilbert_tsirelson_operator_bound`):**
+     Via the Landau–Tsirelson sum-of-squares certificate in `(Fin n → ℂ)`, for ANY
+     Hermitian involutory operators `A₀, A₁, B₀, B₁` and ANY unit state `‖ψ‖² = 1`,
+     `|E_CHSH(ψ)| ≤ 2 √2`.
 3. **Explicit Pauli Observables on `ℂ² ⊗ ℂ²` & Bell-State Saturation (`bell_phiPlus_saturates_tsirelson`):**
    Constructs `σ_X, σ_Z` on `ℂ²`, proves `σ_X² = I`, `σ_Z² = I`, `σ_X σ_Z + σ_Z σ_X = 0`,
    lifts them via Kronecker tensor product `A ⊗ I` and `I ⊗ B` to `ℂ² ⊗ ℂ²`, proves
    exact subsystem commutativity `[A ⊗ I, I ⊗ B] = 0`, and proves that the normalized
-   maximally entangled Bell state `|Φ⁺⟩ = (|00⟩ + |11⟩)/√2` achieves `2 √2` exactly.
-4. **Genuine Bipartite `U(2)` Subsystem Marginal No-Signaling (`bipartite_unitary_marginal_no_signaling`):**
+   maximally entangled Bell state `|Φ⁺⟩ = (|00⟩ + |11⟩)/√2` achieves `2 √2` (> `2`) exactly.
+4. **Genuine Bipartite `U(2)` Unconditional Marginal No-Signaling (`bipartite_unitary_marginal_no_signaling`):**
    For any bipartite pure state `Ψ : Fin 2 → Fin 2 → ℂ` on `ℂ²_A ⊗ ℂ²_B` and ANY
    unitary measurement basis `U ∈ U(2)` chosen on subsystem `B` (idler/eraser),
-   the unconditional marginal probability on subsystem `A` (signal) satisfies
-   `P_A(a | U) = |Ψ(a, 0)|² + |Ψ(a, 1)|²`, strictly independent of `U`.
+   the **unconditional** signal marginal `P_A(a | U) = P(a, 0 | U) + P(a, 1 | U)`
+   equals `|Ψ(a, 0)|² + |Ψ(a, 1)|² = (ρ_A)_{aa}`, strictly independent of `U`
+   (explaining rigorously why fringe recovery requires classical coincidence post-selection on `b`,
+   and why remote choice of `U` alone cannot transmit superluminal signals).
 -/
 
 set_option autoImplicit false
@@ -209,7 +214,63 @@ structure IsHermitianInvolution {n : ℕ} (T : (Fin n → ℂ) → (Fin n → �
   symm_re : ∀ x y : Fin n → ℂ, hInnerRe x (T y) = hInnerRe (T x) y
   isometry : ∀ x : Fin n → ℂ, hNormSq (T x) = hNormSq x
 
-/-- 2. **Tsirelson's Operator Bound (`ℂⁿ`):**
+/-- Diagonal real-spectrum observable `(diagObs s ψ)_k = s_k * ψ_k` on `ℂⁿ`,
+    modeling commuting / jointly diagonalizable observables in their shared eigenbasis. -/
+def diagObs {n : ℕ} (s : Fin n → ℝ) (ψ : Fin n → ℂ) : Fin n → ℂ :=
+  fun k => (s k : ℂ) * ψ k
+
+/-- **2a. Classical Commuting-Observable CHSH Ceiling on `ℂⁿ` (`≤ 2 ‖ψ‖²`):**
+    Within the exact same Hilbert-space inner-product framework as Tsirelson's bound,
+    whenever `A₀, A₁, B₀, B₁` are jointly diagonalizable with bounded eigenvalues
+    `sA₀, sA₁, sB₀, sB₁ : Fin n → [-1, 1]` (zero operator non-commutativity),
+    the quantum CHSH expectation obeys the classical Bell ceiling `|E_CHSH(ψ)| ≤ 2 ‖ψ‖²`
+    (hence `≤ 2` for every unit state `‖ψ‖² = 1`, strictly below `2 √2`). -/
+theorem hilbert_commuting_diagonal_chsh_bound_two {n : ℕ}
+    {sA₀ sA₁ sB₀ sB₁ : Fin n → ℝ}
+    (hA0 : ∀ k, |sA₀ k| ≤ 1) (hA1 : ∀ k, |sA₁ k| ≤ 1)
+    (hB0 : ∀ k, |sB₀ k| ≤ 1) (hB1 : ∀ k, |sB₁ k| ≤ 1)
+    (ψ : Fin n → ℂ) :
+    |hInnerRe ψ (diagObs sA₀ (diagObs sB₀ ψ)) +
+     hInnerRe ψ (diagObs sA₀ (diagObs sB₁ ψ)) +
+     hInnerRe ψ (diagObs sA₁ (diagObs sB₀ ψ)) -
+     hInnerRe ψ (diagObs sA₁ (diagObs sB₁ ψ))| ≤ 2 * hNormSq ψ := by
+  have hterm : ∀ (sa sb : Fin n → ℝ),
+      hInnerRe ψ (diagObs sa (diagObs sb ψ)) = ∑ k : Fin n, (sa k * sb k) * cNormSq (ψ k) := by
+    intro sa sb
+    unfold hInnerRe diagObs cInnerRe cNormSq
+    congr 1; ext k
+    simp [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
+    ring
+  rw [hterm, hterm, hterm, hterm]
+  have hcombine :
+      (∑ k : Fin n, sA₀ k * sB₀ k * cNormSq (ψ k)) +
+      (∑ k : Fin n, sA₀ k * sB₁ k * cNormSq (ψ k)) +
+      (∑ k : Fin n, sA₁ k * sB₀ k * cNormSq (ψ k)) -
+      (∑ k : Fin n, sA₁ k * sB₁ k * cNormSq (ψ k)) =
+      ∑ k : Fin n,
+        (sA₀ k * sB₀ k + sA₀ k * sB₁ k + sA₁ k * sB₀ k - sA₁ k * sB₁ k) * cNormSq (ψ k) := by
+    simp_rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    congr 1; ext k; ring
+  rw [hcombine]
+  calc |∑ k : Fin n,
+          (sA₀ k * sB₀ k + sA₀ k * sB₁ k + sA₁ k * sB₀ k - sA₁ k * sB₁ k) * cNormSq (ψ k)|
+      ≤ ∑ k : Fin n,
+          |(sA₀ k * sB₀ k + sA₀ k * sB₁ k + sA₁ k * sB₀ k - sA₁ k * sB₁ k) * cNormSq (ψ k)| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ = ∑ k : Fin n,
+          |sA₀ k * sB₀ k + sA₀ k * sB₁ k + sA₁ k * sB₀ k - sA₁ k * sB₁ k| * cNormSq (ψ k) := by
+        congr 1; ext k
+        rw [abs_mul, abs_of_nonneg (cNormSq_nonneg (ψ k))]
+    _ ≤ ∑ k : Fin n, 2 * cNormSq (ψ k) := by
+        refine Finset.sum_le_sum (fun k _ => ?_)
+        exact mul_le_mul_of_nonneg_right
+          (bell_chsh_classical_bound (hA0 k) (hA1 k) (hB0 k) (hB1 k))
+          (cNormSq_nonneg (ψ k))
+    _ = 2 * hNormSq ψ := by
+        unfold hNormSq
+        rw [← Finset.mul_sum]
+
+/-- 2b. **Tsirelson's Non-Commuting Operator Bound (`ℂⁿ`):**
     For ANY Hermitian involutory observables `A₀, A₁, B₀, B₁` on `ℂⁿ` and ANY normalized
     quantum state `ψ` (`‖ψ‖² = 1`), the quantum CHSH expectation
     `E_CHSH(ψ) = Re⟨ψ, A₀(B₀ ψ)⟩ + Re⟨ψ, A₀(B₁ ψ)⟩ + Re⟨ψ, A₁(B₀ ψ)⟩ - Re⟨ψ, A₁(B₁ ψ)⟩`
@@ -322,11 +383,14 @@ structure IsUnitary2x2 (U : Fin 2 → Fin 2 → ℂ) : Prop where
 def bipartiteOutcomeProb (Ψ : Fin 2 → Fin 2 → ℂ) (U : Fin 2 → Fin 2 → ℂ) (a b : Fin 2) : ℝ :=
   cNormSq (star (U 0 b) * Ψ a 0 + star (U 1 b) * Ψ a 1)
 
-/-- 4. **Bipartite Quantum-Eraser Subsystem Marginal No-Signaling Theorem (`ℂ²_A ⊗ ℂ²_B`):**
+/-- 4. **Bipartite Quantum-Eraser Unconditional Marginal No-Signaling Theorem (`ℂ²_A ⊗ ℂ²_B`):**
     For ANY bipartite pure state `Ψ : Fin 2 → Fin 2 → ℂ` and ANY unitary measurement basis
-    `U ∈ U(2)` chosen on subsystem `B`, the unconditional marginal probability on subsystem `A`,
-    `P_A(a | U) = P(a, 0 | U) + P(a, 1 | U)`, equals `|Ψ(a, 0)|² + |Ψ(a, 1)|² = (ρ_A)_{aa}`,
-    strictly independent of the distant basis choice `U`. -/
+    `U ∈ U(2)` chosen on subsystem `B` (idler/eraser), the **unconditional** marginal probability
+    on subsystem `A` (signal), `P_A(a | U) = P(a, 0 | U) + P(a, 1 | U)` (summing over unobserved
+    idler outcomes `b ∈ {0, 1}`), equals `|Ψ(a, 0)|² + |Ψ(a, 1)|² = (ρ_A)_{aa}`, strictly
+    independent of the distant basis choice `U`. (Whereas each individual post-selected coincidence
+    sub-ensemble `bipartiteOutcomeProb Ψ U a b` CAN exhibit interference fringes once `b` is
+    communicated classically, their unconditional sum cannot transmit signals.) -/
 theorem bipartite_unitary_marginal_no_signaling
     (Ψ : Fin 2 → Fin 2 → ℂ) {U : Fin 2 → Fin 2 → ℂ} (hU : IsUnitary2x2 U) (a : Fin 2) :
     bipartiteOutcomeProb Ψ U a 0 + bipartiteOutcomeProb Ψ U a 1 =

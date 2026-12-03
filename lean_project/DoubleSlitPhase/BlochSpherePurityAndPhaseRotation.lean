@@ -3,11 +3,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# Module 6: 3-Axis Bloch-Sphere Purity Conservation & Phase Rotation Invariance
+# Module 6: 3-Axis Scalar Bloch-Vector Sphere Identity
 
-Generalizes Englert–Greenberger–Yasin complementarity (`V² + D² = 1`) to the full
-3-axis Bloch sphere `(D, V_x, V_y)` with `D = p₁ - p₂`, `V_x = 2√(p₁p₂) cos φ`,
-`V_y = 2√(p₁p₂) sin φ`, proving `D² + V_x² + V_y² = (p₁ + p₂)² = 1`.
+Real trigonometric parameterization of the 3-component pure-state Bloch vector
+`(D, V_x, V_y)` with `D = p₁ - p₂`, `V_x = 2√(p₁p₂) cos φ`, `V_y = 2√(p₁p₂) sin φ`,
+proving `D² + V_x² + V_y² = (p₁ + p₂)² = 1`.
 -/
 
 namespace DoubleSlitPhase

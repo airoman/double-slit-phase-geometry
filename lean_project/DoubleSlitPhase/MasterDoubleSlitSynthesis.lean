@@ -4,10 +4,11 @@ import DoubleSlitPhase.DecoherenceAndClassicalLimit
 import DoubleSlitPhase.CliffordTorusTwoSlitLift
 
 /-!
-# Module 5: Double-Slit Phase Geometry Synthesis
+# Module 5: Scalar Phase-Envelope Synthesis (Modules 1–4)
 
-Bundles Born superposition, Englert–Greenberger–Yasin complementarity, the classical
-decoherence limit, and the Clifford Torus `T² ⊂ S³` equatorial visibility theorem.
+Bundles the scalar trigonometric interference envelope, Englert complementarity identity,
+decoherence limit, and `T² ⊂ S³` real coordinate norm conservation (paired with
+the complex `ℂⁿ` Hilbert operator proofs in Module 9).
 -/
 
 namespace DoubleSlitPhase

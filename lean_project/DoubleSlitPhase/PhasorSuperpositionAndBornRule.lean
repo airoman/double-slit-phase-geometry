@@ -4,9 +4,11 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
 /-!
-# Module 1: Two-Slit Phasor Superposition & Born Intensity Law
+# Module 1: Two-Slit Real-Envelope Superposition Law
 
-Unconditional formalization of:
+Scalar trigonometric phase-envelope formalization (see Module 9
+`HilbertSpacePauliTsirelsonAndMarginals.lean` for the complex Hilbert-space
+`ℂⁿ` inner-product Born identity `‖ψ₁ + ψ₂‖²`):
 1. `bornIntensity A₁ A₂ Δφ = A₁^2 + A₂^2 + 2 * A₁ * A₂ * Real.cos Δφ`
 2. Exact envelope bounds: `(A₁ - A₂)^2 ≤ bornIntensity A₁ A₂ Δφ ≤ (A₁ + A₂)^2` (for `A₁, A₂ ≥ 0`)
 3. Constructive maximum at `Δφ = 0`: `bornIntensity A₁ A₂ 0 = (A₁ + A₂)^2`

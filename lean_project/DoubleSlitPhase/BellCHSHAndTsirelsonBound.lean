@@ -3,10 +3,13 @@ import Mathlib.Data.Real.Sqrt
 import Mathlib.Tactic
 
 /-!
-# Module 7: Bell–CHSH Classical Bound & Quantum Tsirelson Value
+# Module 7: Scalar Local-Hidden-Variable CHSH Inequality (`|S| ≤ 2`) & Algebraic Value `2√2`
 
-Formalizes the local-variable CHSH inequality `|S| ≤ 2`, the optimal quantum value
-`2√2`, strict classical bound violation, and the exact squared ceiling `(2√2)² = 8`.
+Proves the classical scalar CHSH bound `|a b + a b' + a' b - a' b'| ≤ 2` for bounded real
+variables `a, a', b, b' ∈ [-1, 1]`, together with scalar properties of the algebraic value `2√2`
+(`> 2`, `(2√2)² = 8`). Note: the genuine **quantum operator Tsirelson upper bound** (`≤ 2√2‖ψ‖²`)
+and Pauli `ℂ² ⊗ ℂ²` Bell-state saturation are proved on complex Hilbert spaces in Module 9
+(`HilbertSpacePauliTsirelsonAndMarginals.lean`).
 -/
 
 namespace DoubleSlitPhase

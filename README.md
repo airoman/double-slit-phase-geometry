@@ -14,7 +14,7 @@
 > [!NOTE]
 > **Formal Scope (Scalar Envelopes vs. Complex Hilbert-Space Operator Theorems):**
 > - **Modules 1–8 (`Scalar & S³ Geometric Identities`):** Verify finite-dimensional scalar/trigonometric interferometry envelopes ($`A_1^2 + A_2^2 + 2A_1A_2\cos\Delta\phi`$), Englert–Greenberger–Yasin duality ($`V^2 + D^2 \le 1`$), Clifford Torus $`\mathbb{T}^2 \subset S^3`$ & Bloch-sphere norm lifts, post-selected channel sum cancellation, and the classical local hidden-variable CHSH scalar inequality ($`\vert ab+ab'+a'b-a'b'\vert \le 2`$).
-> - **Module 9 (`HilbertSpacePauliTsirelsonAndMarginals.lean` — Complex Hilbert Space & Bipartite Operators):** Establishes genuine complex Hilbert-space (`Fin n → ℂ`) operator mechanics (`0 sorry`): (1) sesquilinear Born superposition $`\Vert\psi_1+\psi_2\Vert^2 = \Vert\psi_1\Vert^2 + \Vert\psi_2\Vert^2 + 2\Re\langle\psi_1,\psi_2\rangle`$; (2) **Tsirelson's universal operator bound** $`\vert E_{\mathrm{CHSH}}(\psi)\vert \le 2\sqrt{2}\Vert\psi\Vert^2`$ for arbitrary Hermitian involutory observables in any dimension $`n`$; (3) explicit Pauli matrices $`\sigma_X, \sigma_Z`$ lifted to $`\mathbb{C}^2 \otimes \mathbb{C}^2`$ with maximally entangled Bell state $`\vert\Phi^+\rangle = (\vert 00\rangle+\vert 11\rangle)/\sqrt{2}`$ saturating $`2\sqrt{2}`$; and (4) **bipartite $`U(2)`$ subsystem marginal no-signaling** ($`P_A(a \mid U) = \vert\Psi(a,0)\vert^2 + \vert\Psi(a,1)\vert^2`$, independent of any unitary basis $`U \in U(2)`$ chosen on subsystem $`B`$).
+> - **Module 9 (`HilbertSpacePauliTsirelsonAndMarginals.lean` — Complex Hilbert Space & Bipartite Operators):** Establishes genuine complex Hilbert-space (`Fin n → ℂ`) operator mechanics (`0 sorry`): (1) sesquilinear Born superposition $`\Vert\psi_1+\psi_2\Vert^2 = \Vert\psi_1\Vert^2 + \Vert\psi_2\Vert^2 + 2\Re\langle\psi_1,\psi_2\rangle`$; (2) **unified classical commuting ceiling** $`\vert E_{\mathrm{CHSH}}(\psi)\vert \le 2\Vert\psi\Vert^2`$ (jointly diagonalizable bounded observables) vs. **Tsirelson's non-commuting operator bound** $`\vert E_{\mathrm{CHSH}}(\psi)\vert \le 2\sqrt{2}\Vert\psi\Vert^2`$ in any dimension $`n`$; (3) explicit Pauli matrices $`\sigma_X, \sigma_Z`$ lifted to $`\mathbb{C}^2 \otimes \mathbb{C}^2`$ with maximally entangled Bell state $`\vert\Phi^+\rangle = (\vert 00\rangle+\vert 11\rangle)/\sqrt{2}`$ saturating $`2\sqrt{2}`$; and (4) **bipartite $`U(2)`$ unconditional marginal no-signaling** ($`P_A(a \mid U) = P(a,0\mid U) + P(a,1\mid U) = \vert\Psi(a,0)\vert^2 + \vert\Psi(a,1)\vert^2`$, strictly independent of any unitary basis $`U \in U(2)`$ chosen on subsystem $`B`$).
 
 ---
 
@@ -63,14 +63,14 @@ Where `dipolar-singularity-resolution` eliminates flat-space affine divergences 
 | **6** | 3-axis Bloch-sphere norm $`x^2 + y^2 + z^2 = 1`$ | Orthogonal `SO(3)` Bloch-vector purity conservation |
 | **7** | $`\vert ab+ab'+a'b-a'b'\vert \le 2 < 2\sqrt{2}`$, $`(2\sqrt{2})^2 = 8`$ | Local hidden-variable CHSH scalar inequality vs. $`2\sqrt{2}`$ value |
 | **8** | $`I_+ + I_- = A_1^2 + A_2^2`$, $`\frac{1}{2} \le \mathrm{Tr}(\rho^2) \le 1`$ | Eraser channel algebraic sum & qubit purity bounds |
-| **9** | `hilbert_tsirelson_operator_bound`, `bell_phiPlus_saturates_tsirelson`, `bipartite_unitary_marginal_no_signaling` | **Complex Hilbert space `ℂⁿ` Born law, universal operator Tsirelson ceiling $`\le 2\sqrt{2}`$, Pauli `ℂ²⊗ℂ²` Bell saturation, & `U(2)` subsystem marginal no-signaling** |
+| **9** | `hilbert_commuting_diagonal_chsh_bound_two`, `hilbert_tsirelson_operator_bound`, `bell_phiPlus_saturates_tsirelson`, `bipartite_unitary_marginal_no_signaling` | **Complex Hilbert space `ℂⁿ` Born law, commuting `≤ 2` vs. Tsirelson `≤ 2√2` operator bounds, Pauli `ℂ²⊗ℂ²` Bell saturation, & unconditional `U(2)` marginal no-signaling** |
 
 - **Lean 4 Modules (`lean_project/DoubleSlitPhase/`):** `PhasorSuperpositionAndBornRule`, `WaveParticleComplementarityEnglert`, `DecoherenceAndClassicalLimit`, `CliffordTorusTwoSlitLift`, `MasterDoubleSlitSynthesis`, `BlochSpherePurityAndPhaseRotation`, `BellCHSHAndTsirelsonBound`, `QuantumEraserAndEntropy`, `HilbertSpacePauliTsirelsonAndMarginals`.
 
 ### Reproducible Verification Commands
 
 ```bash
-# 1. Formally verify all 8 Lean 4 modules (6,584 Lake jobs, 0 sorry)
+# 1. Formally verify all 9 Lean 4 modules (6,588 Lake jobs, 0 sorry)
 cd lean_project
 lake exe cache get
 lake build

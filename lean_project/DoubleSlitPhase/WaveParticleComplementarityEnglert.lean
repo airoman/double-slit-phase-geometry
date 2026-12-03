@@ -5,15 +5,14 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Module 2: Englert–Greenberger–Yasin Wave–Particle Duality (`V² + D² ≤ 1`)
+# Module 2: Englert–Greenberger–Yasin Scalar Complementarity Envelope (`V² + D² ≤ 1`)
 
-Unconditional formalization of the exact quantum complementarity law for a two-slit
-interferometer with slit probabilities `p₁ + p₂ = 1` (`p₁, p₂ ≥ 0`) and phase coherence
-`γ ∈ [0, 1]`:
-- Which-path distinguishability: `D = |p₁ - p₂|`
-- Interference fringe visibility: `V = 2 * γ * √(p₁ * p₂)`
-- **Pure-State Equality (`englert_pure_equality`):** for `γ = 1`, `V² + D² = 1`.
-- **General Decohered Complementarity (`englert_duality_bound`):** for `0 ≤ γ ≤ 1`, `V² + D² ≤ 1`.
+Scalar probability-parameterized complementarity envelope for a two-path state
+with path weights `p₁ + p₂ = 1` (`p₁, p₂ ≥ 0`) and coherence factor `γ ∈ [0, 1]`:
+- Path imbalance / distinguishability parameter: `D = |p₁ - p₂|`
+- Coherence fringe visibility envelope: `V = 2 * γ * √(p₁ * p₂)`
+- **Pure-Coherence Equality (`englert_pure_equality`):** for `γ = 1`, `V² + D² = 1`.
+- **Decohered Envelope Inequality (`englert_duality_bound`):** for `0 ≤ γ ≤ 1`, `V² + D² ≤ 1`.
 -/
 
 namespace DoubleSlitPhase

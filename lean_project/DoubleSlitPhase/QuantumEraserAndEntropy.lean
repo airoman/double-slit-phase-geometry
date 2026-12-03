@@ -3,10 +3,13 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic
 
 /-!
-# Module 8: Quantum Eraser No-Signaling & Qubit Purity Bounds
+# Module 8: Post-Selected Eraser Channel Envelope Cancellation & 2×2 Purity Bounds
 
-Formalizes post-selected bright/dark quantum eraser channels, phase-independent
-no-signaling summation, full fringe restoration, and qubit density-matrix purity bounds.
+Formalizes the algebraic sum of complementary bright/dark interference envelopes
+`I₊(Δφ) + I₋(Δφ) = A₁² + A₂²` and `2×2` real coherence-parameterized purity bounds
+`1/2 ≤ Tr(ρ²) ≤ 1`. Note: actual bipartite quantum `U(2)` marginal invariance
+(`P_A(a | U) = P_A(a | I)`) is formalized over `ℂ² ⊗ ℂ²` in Module 9
+(`HilbertSpacePauliTsirelsonAndMarginals.lean`).
 -/
 
 namespace DoubleSlitPhase

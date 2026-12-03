@@ -4,13 +4,12 @@ import Mathlib.Tactic.Ring
 import DoubleSlitPhase.WaveParticleComplementarityEnglert
 
 /-!
-# Module 4: Clifford Torus `T² ⊂ S³` Quantum State Lift & Equatorial Maximum Visibility
+# Module 4: Clifford Torus `T² ⊂ S³` Real Coordinate Parameterization & Balanced Visibility
 
-Lifts any normalized two-slit quantum state `(√p₁ e^{iφ₁}, √p₂ e^{iφ₂}) ∈ ℂ²` onto
-the unit 3-sphere `S³`, proving:
-1. Exact unit `S³` norm `1` for all `p₁ + p₂ = 1` and all phases `(φ₁, φ₂)`.
-2. **Clifford Torus Equator = Maximum Interference Visibility:**
-   At the flat Clifford Torus equator `p₁ = p₂ = 1/2` (`γ = 1`),
+Embeds the two-path real coordinate pair `(√p₁ cos φ₁, √p₁ sin φ₁, √p₂ cos φ₂, √p₂ sin φ₂) ∈ ℝ⁴`
+onto the unit 3-sphere `S³`, proving:
+1. Exact unit `S³` squared norm `1` for all `p₁ + p₂ = 1` and all phases `(φ₁, φ₂)`.
+2. **Balanced Clifford Torus Equator (`p₁ = p₂ = 1/2`):**
    `distinguishability (1/2) (1/2) = 0` and `visibility 1 (1/2) (1/2) = 1`.
 -/
 

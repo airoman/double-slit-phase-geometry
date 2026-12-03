@@ -13,6 +13,10 @@ Axiom-footprint lock certifying standard axioms only across the Hilbert-space
 Tsirelson bound, Pauli `ℂ² ⊗ ℂ²` saturation, and `U(2)` marginal no-signaling theorems.
 -/
 
+/-- info: 'DoubleSlitPhase.hilbert_commuting_diagonal_chsh_bound_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms DoubleSlitPhase.hilbert_commuting_diagonal_chsh_bound_two
+
 /-- info: 'DoubleSlitPhase.hilbert_tsirelson_operator_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms DoubleSlitPhase.hilbert_tsirelson_operator_bound
