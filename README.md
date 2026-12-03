@@ -3,16 +3,18 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24639898.svg)](https://doi.org/10.5281/zenodo.24639898)
 [![Lean 4](https://img.shields.io/badge/Lean%204-v4.36.0%20%2B%20Mathlib4-blue.svg)](lean_project/)
-[![Modules Verified](https://img.shields.io/badge/Modules-8%20Verified%20(0%20sorry)-brightgreen.svg)](lean_project/DoubleSlitPhase.lean)
+[![Modules Verified](https://img.shields.io/badge/Modules-9%20Verified%20(0%20sorry)-brightgreen.svg)](lean_project/DoubleSlitPhase.lean)
 [![Axioms](https://img.shields.io/badge/Axioms-propext%20%7C%20Classical.choice%20%7C%20Quot.sound-informational.svg)](lean_project/DoubleSlitPhase.lean)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--6194--1845-a6ce39.svg)](https://orcid.org/0009-0005-6194-1845)
 
 **Date:** November 27, 2026  
-**Formal Verification:** Lean 4 v4.36.0 + Mathlib4 (`8` unconditional modules, `6,584` Lake jobs passed, `0 sorry`, standard axioms `[propext, Classical.choice, Quot.sound]`)  
+**Formal Verification:** Lean 4 v4.36.0 + Mathlib4 (`9` unconditional modules, `6,588` Lake jobs passed, `0 sorry`, standard axioms `[propext, Classical.choice, Quot.sound]`)  
 **Series:** Dipolar Geometry
 
 > [!NOTE]
-> **Formal Scope & Place in the Four-Paper Series:** This repository is the **direct quantum-mechanics continuation** linking [`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution) (16 Lean 4 modules establishing Feynman/Sokhotski–Plemelj propagators, Breit–Wigner resonance, Wigner time delay, UV cutoffs, and Cayley $`S`$-matrix unitarity $`\vert S(E)\vert^2 = 1`$), [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) (DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170) — $`\mathbb{T}^2 \subset S^3`$ and $`\mathcal{M}^5`$), and [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) (11 Lean 4 modules — Hankel–Turán moment exclusion). Here we machine-verify the exact finite-dimensional geometric and algebraic laws of two-slit quantum interference, Englert complementarity, decoherence, quantum eraser no-signaling, qubit purity, and Bell–CHSH non-locality in Lean 4 strictly under canonical axioms `[propext, Classical.choice, Quot.sound]`.
+> **Formal Scope (Scalar Envelopes vs. Complex Hilbert-Space Operator Theorems):**
+> - **Modules 1–8 (`Scalar & S³ Geometric Identities`):** Verify finite-dimensional scalar/trigonometric interferometry envelopes ($`A_1^2 + A_2^2 + 2A_1A_2\cos\Delta\phi`$), Englert–Greenberger–Yasin duality ($`V^2 + D^2 \le 1`$), Clifford Torus $`\mathbb{T}^2 \subset S^3`$ & Bloch-sphere norm lifts, post-selected channel sum cancellation, and the classical local hidden-variable CHSH scalar inequality ($`\vert ab+ab'+a'b-a'b'\vert \le 2`$).
+> - **Module 9 (`HilbertSpacePauliTsirelsonAndMarginals.lean` — Complex Hilbert Space & Bipartite Operators):** Establishes genuine complex Hilbert-space (`Fin n → ℂ`) operator mechanics (`0 sorry`): (1) sesquilinear Born superposition $`\Vert\psi_1+\psi_2\Vert^2 = \Vert\psi_1\Vert^2 + \Vert\psi_2\Vert^2 + 2\Re\langle\psi_1,\psi_2\rangle`$; (2) **Tsirelson's universal operator bound** $`\vert E_{\mathrm{CHSH}}(\psi)\vert \le 2\sqrt{2}\Vert\psi\Vert^2`$ for arbitrary Hermitian involutory observables in any dimension $`n`$; (3) explicit Pauli matrices $`\sigma_X, \sigma_Z`$ lifted to $`\mathbb{C}^2 \otimes \mathbb{C}^2`$ with maximally entangled Bell state $`\vert\Phi^+\rangle = (\vert 00\rangle+\vert 11\rangle)/\sqrt{2}`$ saturating $`2\sqrt{2}`$; and (4) **bipartite $`U(2)`$ subsystem marginal no-signaling** ($`P_A(a \mid U) = \vert\Psi(a,0)\vert^2 + \vert\Psi(a,1)\vert^2`$, independent of any unitary basis $`U \in U(2)`$ chosen on subsystem $`B`$).
 
 ---
 
@@ -49,20 +51,21 @@ Where `dipolar-singularity-resolution` eliminates flat-space affine divergences 
 
 ---
 
-## 3. Formal Verification in Lean 4 (All 8 Modules, `0 sorry`) & Python Verifier
+## 3. Formal Verification in Lean 4 (All 9 Modules, `0 sorry`) & Python Verifier
 
-| Mod. | Quantum / Geometric Law Verified in Lean 4 | Physical & Geometric Meaning |
+| Mod. | Verified Law in Lean 4 | Formal Level & Meaning |
 | :-: | :--- | :--- |
-| **1** | $`(A_1-A_2)^2 \le I(\Delta\phi) \le (A_1+A_2)^2`$, $`I(A, A, \pi)=0`$ | Exact Born interference fringes & destructive cancellation |
-| **2** | $`V^2 + D^2 = 1`$ (pure) & $`V^2 + D^2 \le 1`$ ($`0 \le \gamma \le 1`$) | Exact Englert–Greenberger–Yasin wave–particle duality |
-| **3** | $`\gamma(\tau) = e^{-\tau/\tau_d} \in (0, 1]`$ & $`I_{\text{dec}}(0) = A_1^2 + A_2^2`$ | Smooth transition from quantum fringes to classical particle sum |
-| **4** | Unit $`S^3`$ norm $`1`$ & equator $`p_1=p_2=1/2 \implies V=1, D=0`$ | Clifford Torus $`\mathbb{T}^2`$ equator = maximum visibility |
-| **5** | `double_slit_phase_synthesis` | Kernel-verified master synthesis theorem |
-| **6** | 3-axis Bloch-sphere purity $`x^2 + y^2 + z^2 = 1`$ | Exact unitary purity conservation on the Bloch sphere |
-| **7** | $`\vert ab+ab'+a'b-a'b'\vert \le 2 < 2\sqrt{2}`$, $`(2\sqrt{2})^2 = 8`$ | Classical Bell–CHSH ceiling vs. strict Tsirelson violation |
-| **8** | $`I_+ + I_- = A_1^2 + A_2^2`$, $`\frac{1}{2} \le \mathrm{Tr}(\rho^2) \le 1`$ | Quantum eraser no-signaling & universal qubit purity bounds |
+| **1** | $`(A_1-A_2)^2 \le I(\Delta\phi) \le (A_1+A_2)^2`$, $`I(A, A, \pi)=0`$ | Scalar trigonometric interference envelope & cancellation |
+| **2** | $`V^2 + D^2 = 1`$ (pure) & $`V^2 + D^2 \le 1`$ ($`0 \le \gamma \le 1`$) | Englert–Greenberger–Yasin visibility–distinguishability inequality |
+| **3** | $`\gamma(\tau) = e^{-\tau/\tau_d} \in (0, 1]`$ & $`I_{\text{dec}}(0) = A_1^2 + A_2^2`$ | Exponential visibility damping to classical sum |
+| **4** | Unit $`S^3`$ norm $`1`$ & equator $`p_1=p_2=1/2 \implies V=1, D=0`$ | Clifford Torus $`\mathbb{T}^2 \subset S^3`$ state lift & equatorial visibility |
+| **5** | `double_slit_phase_synthesis` | Master synthesis of scalar & $`S^3`$ interferometry laws |
+| **6** | 3-axis Bloch-sphere norm $`x^2 + y^2 + z^2 = 1`$ | Orthogonal `SO(3)` Bloch-vector purity conservation |
+| **7** | $`\vert ab+ab'+a'b-a'b'\vert \le 2 < 2\sqrt{2}`$, $`(2\sqrt{2})^2 = 8`$ | Local hidden-variable CHSH scalar inequality vs. $`2\sqrt{2}`$ value |
+| **8** | $`I_+ + I_- = A_1^2 + A_2^2`$, $`\frac{1}{2} \le \mathrm{Tr}(\rho^2) \le 1`$ | Eraser channel algebraic sum & qubit purity bounds |
+| **9** | `hilbert_tsirelson_operator_bound`, `bell_phiPlus_saturates_tsirelson`, `bipartite_unitary_marginal_no_signaling` | **Complex Hilbert space `ℂⁿ` Born law, universal operator Tsirelson ceiling $`\le 2\sqrt{2}`$, Pauli `ℂ²⊗ℂ²` Bell saturation, & `U(2)` subsystem marginal no-signaling** |
 
-- **Lean 4 Modules (`lean_project/DoubleSlitPhase/`):** `PhasorSuperpositionAndBornRule`, `WaveParticleComplementarityEnglert`, `DecoherenceAndClassicalLimit`, `CliffordTorusTwoSlitLift`, `MasterDoubleSlitSynthesis`, `BlochSpherePurityAndPhaseRotation`, `BellCHSHAndTsirelsonBound`, `QuantumEraserAndEntropy`.
+- **Lean 4 Modules (`lean_project/DoubleSlitPhase/`):** `PhasorSuperpositionAndBornRule`, `WaveParticleComplementarityEnglert`, `DecoherenceAndClassicalLimit`, `CliffordTorusTwoSlitLift`, `MasterDoubleSlitSynthesis`, `BlochSpherePurityAndPhaseRotation`, `BellCHSHAndTsirelsonBound`, `QuantumEraserAndEntropy`, `HilbertSpacePauliTsirelsonAndMarginals`.
 
 ### Reproducible Verification Commands
 

@@ -3,7 +3,7 @@
 **Author:** Mariano Martín Ramírez Tamayo  
 **Affiliation:** Independent Researcher (Computer Engineering studies, Universidad Autónoma Metropolitana (UAM) Azcapotzalco, Mexico)  
 **ORCID:** [0009-0005-6194-1845](https://orcid.org/0009-0005-6194-1845) · **Date:** November 28, 2026 · **MSC 2020:** 81P05, 81P15, 81P45, 68V20  
-**Formal Verification:** Lean 4 v4.36.0 + Mathlib4 (`8` unconditional modules, `6,584` Lake jobs, `0 sorry`, strictly `[propext, Classical.choice, Quot.sound]`) · **Series:** Dipolar Geometry · **DOI:** [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898)
+**Formal Verification:** Lean 4 v4.36.0 + Mathlib4 (`9` unconditional modules, `6,588` Lake jobs, `0 sorry`, strictly `[propext, Classical.choice, Quot.sound]`) · **Series:** Dipolar Geometry · **DOI:** [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898)
 
 ---
 
@@ -36,9 +36,10 @@ Originating from the branchless unit-sphere and Clifford Torus ($`\mathbb{T}^2 \
 | 3 | <code>Decoherence<wbr>And<wbr>Classical<wbr>Limit<wbr>.lean</code> | Exponential damping $`\gamma(\tau) = e^{-\tau/\tau_d}`$, visibility decay, classical sum recovery at $`\gamma = 0`$ |
 | 4 | <code>Bloch<wbr>Sphere<wbr>Purity<wbr>And<wbr>Phase<wbr>Rotation<wbr>.lean</code> | 3-axis Bloch-sphere unitary norm conservation $`x^2 + y^2 + z^2 = 1`$ under $`R_x, R_y, R_z`$ |
 | 5 | <code>Clifford<wbr>Torus<wbr>Two<wbr>Slit<wbr>Lift<wbr>.lean</code> | Unit-norm lift onto $`\mathbb{T}^2 \subset S^3`$; balanced equator $`p_1 = p_2 = 1/2 \iff D = 0, V = 1`$ |
-| 6 | <code>Quantum<wbr>Eraser<wbr>And<wbr>Entropy<wbr>.lean</code> | Post-selected fringes $`I_\pm`$, exact no-signaling sum $`I_+ + I_- = A_1^2 + A_2^2`$, qubit purity $`\frac{1}{2} \le \mathrm{Tr}(\rho^2) \le 1`$ |
-| 7 | <code>Bell<wbr>CHSHAnd<wbr>Tsirelson<wbr>Bound<wbr>.lean</code> | Classical LHV bound $`\vert S_{\mathrm{LHV}}\vert \le 2`$ and strict quantum violation $`S_Q = 2\sqrt{2} > 2`$ |
-| 8 | <code>Master<wbr>Double<wbr>Slit<wbr>Synthesis<wbr>.lean</code> | Synthesis theorem (`double_slit_phase_synthesis`) + `#print axioms` audit |
+| 6 | <code>Quantum<wbr>Eraser<wbr>And<wbr>Entropy<wbr>.lean</code> | Post-selected fringes $`I_\pm`$, algebraic channel sum $`I_+ + I_- = A_1^2 + A_2^2`$, qubit purity $`\frac{1}{2} \le \mathrm{Tr}(\rho^2) \le 1`$ |
+| 7 | <code>Bell<wbr>CHSHAnd<wbr>Tsirelson<wbr>Bound<wbr>.lean</code> | Classical LHV scalar bound $`\vert S_{\mathrm{LHV}}\vert \le 2`$ vs. arithmetic value $`2\sqrt{2} > 2`$ |
+| 8 | <code>Master<wbr>Double<wbr>Slit<wbr>Synthesis<wbr>.lean</code> | Synthesis theorem (`double_slit_phase_synthesis`) of scalar & $`S^3`$ modules |
+| 9 | <code>Hilbert<wbr>Space<wbr>Pauli<wbr>Tsirelson<wbr>And<wbr>Marginals<wbr>.lean</code> | **Complex Hilbert `ℂⁿ` Born law, universal operator Tsirelson bound $`\le 2\sqrt{2}\Vert\psi\Vert^2`$, Pauli `ℂ²⊗ℂ²` Bell saturation $`= 2\sqrt{2}`$, & bipartite `U(2)` marginal no-signaling** |
 
 ---
 

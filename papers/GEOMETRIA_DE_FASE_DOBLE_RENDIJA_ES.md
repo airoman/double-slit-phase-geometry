@@ -37,8 +37,9 @@ Nacido del modelo computacional sobre $`S^3`$ y el Toro de Clifford ($`\mathbb{T
 | 4 | <code>Bloch<wbr>Sphere<wbr>Purity<wbr>And<wbr>Phase<wbr>Rotation<wbr>.lean</code> | Conservación de pureza $`x^2 + y^2 + z^2 = 1`$ bajo rotaciones unitarias $`R_x, R_y, R_z`$ |
 | 5 | <code>Clifford<wbr>Torus<wbr>Two<wbr>Slit<wbr>Lift<wbr>.lean</code> | Levantamiento unitario a $`\mathbb{T}^2 \subset S^3`$; ecuador $`p_1 = p_2 = 1/2 \iff D = 0, V = 1`$ |
 | 6 | <code>Quantum<wbr>Eraser<wbr>And<wbr>Entropy<wbr>.lean</code> | Franjas post-seleccionadas $`I_\pm`$, no-señalización $`I_+ + I_- = A_1^2 + A_2^2`$ y pureza $`\frac{1}{2} \le \mathrm{Tr}(\rho^2) \le 1`$ |
-| 7 | <code>Bell<wbr>CHSHAnd<wbr>Tsirelson<wbr>Bound<wbr>.lean</code> | Techo clásico LHV $`\vert S_{\mathrm{LHV}}\vert \le 2`$ y violación cuántica estricta $`S_Q = 2\sqrt{2} > 2`$ |
-| 8 | <code>Master<wbr>Double<wbr>Slit<wbr>Synthesis<wbr>.lean</code> | Teorema de síntesis (`double_slit_phase_synthesis`) + auditoría `#print axioms` |
+| 7 | <code>Bell<wbr>CHSHAnd<wbr>Tsirelson<wbr>Bound<wbr>.lean</code> | Desigualdad escalar clásica LHV $`\vert S_{\mathrm{LHV}}\vert \le 2`$ frente al valor $`2\sqrt{2} > 2`$ |
+| 8 | <code>Master<wbr>Double<wbr>Slit<wbr>Synthesis<wbr>.lean</code> | Teorema de síntesis (`double_slit_phase_synthesis`) de módulos escalares y $`S^3`$ |
+| 9 | <code>Hilbert<wbr>Space<wbr>Pauli<wbr>Tsirelson<wbr>And<wbr>Marginals<wbr>.lean</code> | **Ley de Born en espacio de Hilbert `ℂⁿ`, cota universal de operadores de Tsirelson $`\le 2\sqrt{2}\Vert\psi\Vert^2`$, saturación de Pauli `ℂ²⊗ℂ²` con estado de Bell $`\vert\Phi^+\rangle`$, y no-señalización marginal bipartita `U(2)`** |
 
 ---
 

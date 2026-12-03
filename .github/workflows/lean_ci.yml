@@ -1,4 +1,4 @@
-name: Lean 4 & Python CI (8 Modules, Double-Slit Phase Geometry)
+name: Lean 4 & Python CI (9 Modules, Double-Slit & Hilbert Phase Geometry)
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
           import glob, re, sys
           pat = re.compile(r'\b(sorry|admit|axiom|native_decide|opaque|unsafe|constant|partial)\b|@\[extern')
           files = sorted(glob.glob("DoubleSlitPhase/*.lean") + ["DoubleSlitPhase.lean"])
-          assert len(files) == 9, f"Expected 9 .lean files, found {len(files)}"
+          assert len(files) == 10, f"Expected 10 .lean files, found {len(files)}"
           for p in files:
               raw = open(p, encoding="utf-8").read()
               assert len(raw.strip()) > 0, f"Empty Lean file: {p}"
@@ -56,6 +56,9 @@ jobs:
           #print axioms DoubleSlitPhase.quantum_chsh_strictly_violates_classical
           #print axioms DoubleSlitPhase.quantum_eraser_no_signaling_sum
           #print axioms DoubleSlitPhase.qubit_purity_bounds
+          #print axioms DoubleSlitPhase.hilbert_tsirelson_operator_bound
+          #print axioms DoubleSlitPhase.bell_phiPlus_saturates_tsirelson
+          #print axioms DoubleSlitPhase.bipartite_unitary_marginal_no_signaling
           """
           open("/tmp/ci_axiom_audit.lean", "w").write(audit_src)
           out = subprocess.check_output(

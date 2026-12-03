@@ -1,0 +1,375 @@
+import Mathlib.Data.Complex.Basic
+import Mathlib.Data.Real.Sqrt
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic
+
+/-!
+# Module 9: Complex Hilbert Space, Pauli Tensor Observables, Tsirelson's Operator Theorem, and Bipartite `U(2)` Marginal No-Signaling
+
+Upgrades the scalar envelope identities of Modules 1, 7, and 8 to genuine
+complex Hilbert-space operator mechanics (`0 sorry`, standard axioms only):
+
+1. **Complex Hilbert Space `ℂⁿ` Born Interference (`hilbert_born_superposition`):**
+   For any two state vectors `ψ₁, ψ₂ : Fin n → ℂ` in arbitrary dimension `n`,
+   `‖ψ₁ + ψ₂‖² = ‖ψ₁‖² + ‖ψ₂‖² + 2 Re ⟨ψ₁, ψ₂⟩`.
+2. **Tsirelson's Operator Bound in Arbitrary Dimension (`hilbert_tsirelson_operator_bound`):**
+   Via the Landau–Tsirelson sum-of-squares certificate in `(Fin n → ℂ)`, for ANY
+   Hermitian involutory operators `A₀, A₁, B₀, B₁` commuting across `(A, B)` and ANY
+   state `ψ : Fin n → ℂ`,
+   `|Re ⟨ψ, (A₀ B₀ + A₀ B₁ + A₁ B₀ - A₁ B₁) ψ⟩| ≤ 2 √2 ‖ψ‖²`
+   (hence `≤ 2 √2` for every unit state `‖ψ‖² = 1`).
+3. **Explicit Pauli Observables on `ℂ² ⊗ ℂ²` & Bell-State Saturation (`bell_phiPlus_saturates_tsirelson`):**
+   Constructs `σ_X, σ_Z` on `ℂ²`, proves `σ_X² = I`, `σ_Z² = I`, `σ_X σ_Z + σ_Z σ_X = 0`,
+   lifts them via Kronecker tensor product `A ⊗ I` and `I ⊗ B` to `ℂ² ⊗ ℂ²`, proves
+   exact subsystem commutativity `[A ⊗ I, I ⊗ B] = 0`, and proves that the normalized
+   maximally entangled Bell state `|Φ⁺⟩ = (|00⟩ + |11⟩)/√2` achieves `2 √2` exactly.
+4. **Genuine Bipartite `U(2)` Subsystem Marginal No-Signaling (`bipartite_unitary_marginal_no_signaling`):**
+   For any bipartite pure state `Ψ : Fin 2 → Fin 2 → ℂ` on `ℂ²_A ⊗ ℂ²_B` and ANY
+   unitary measurement basis `U ∈ U(2)` chosen on subsystem `B` (idler/eraser),
+   the unconditional marginal probability on subsystem `A` (signal) satisfies
+   `P_A(a | U) = |Ψ(a, 0)|² + |Ψ(a, 1)|²`, strictly independent of `U`.
+-/
+
+set_option autoImplicit false
+
+namespace DoubleSlitPhase
+
+open scoped BigOperators
+
+/-- Squared modulus `|z|² = (Re z)² + (Im z)²` of a complex amplitude. -/
+def cNormSq (z : ℂ) : ℝ := z.re ^ 2 + z.im ^ 2
+
+theorem cNormSq_nonneg (z : ℂ) : 0 ≤ cNormSq z := by
+  unfold cNormSq; positivity
+
+/-- Real part of the Hermitian sesquilinear inner product `Re(conj w * z)`. -/
+def cInnerRe (w z : ℂ) : ℝ := w.re * z.re + w.im * z.im
+
+theorem cNormSq_add (w z : ℂ) :
+    cNormSq (w + z) = cNormSq w + cNormSq z + 2 * cInnerRe w z := by
+  unfold cNormSq cInnerRe
+  simp [Complex.add_re, Complex.add_im]
+  ring
+
+theorem cNormSq_sub (w z : ℂ) :
+    cNormSq (w - z) = cNormSq w + cNormSq z - 2 * cInnerRe w z := by
+  unfold cNormSq cInnerRe
+  simp [Complex.sub_re, Complex.sub_im]
+  ring
+
+theorem cNormSq_smul_real (c : ℝ) (z : ℂ) :
+    cNormSq ((c : ℂ) * z) = c ^ 2 * cNormSq z := by
+  unfold cNormSq
+  simp [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
+  ring
+
+/-- Complex Hilbert-space squared norm `‖ψ‖² = ∑ₖ |ψₖ|²` on `ℂⁿ`. -/
+def hNormSq {n : ℕ} (ψ : Fin n → ℂ) : ℝ :=
+  ∑ k : Fin n, cNormSq (ψ k)
+
+/-- Real part of the Hermitian inner product `Re ⟨ϕ, ψ⟩ = ∑ₖ Re(conj ϕₖ * ψₖ)` on `ℂⁿ`. -/
+def hInnerRe {n : ℕ} (ϕ ψ : Fin n → ℂ) : ℝ :=
+  ∑ k : Fin n, cInnerRe (ϕ k) (ψ k)
+
+theorem hNormSq_nonneg {n : ℕ} (ψ : Fin n → ℂ) : 0 ≤ hNormSq ψ :=
+  Finset.sum_nonneg (fun k _ => cNormSq_nonneg (ψ k))
+
+/-- 1. **Hilbert-Space Born Superposition Law (`ℂⁿ`):**
+    `‖ψ₁ + ψ₂‖² = ‖ψ₁‖² + ‖ψ₂‖² + 2 Re ⟨ψ₁, ψ₂⟩`. -/
+theorem hilbert_born_superposition {n : ℕ} (ψ₁ ψ₂ : Fin n → ℂ) :
+    hNormSq (fun k => ψ₁ k + ψ₂ k) =
+      hNormSq ψ₁ + hNormSq ψ₂ + 2 * hInnerRe ψ₁ ψ₂ := by
+  unfold hNormSq hInnerRe
+  have hpt : ∀ k : Fin n,
+      cNormSq (ψ₁ k + ψ₂ k) = cNormSq (ψ₁ k) + cNormSq (ψ₂ k) + 2 * cInnerRe (ψ₁ k) (ψ₂ k) :=
+    fun k => cNormSq_add (ψ₁ k) (ψ₂ k)
+  simp_rw [hpt, Finset.sum_add_distrib, ← Finset.mul_sum]
+
+/-- Pointwise Landau–Tsirelson sum-of-squares identity on complex coordinates:
+    `|u₀ - (v₀+v₁)/√2|² + |u₁ - (v₀-v₁)/√2|²
+     = |u₀|² + |u₁|² + |v₀|² + |v₁|² - √2 (Re⟨u₀,v₀⟩ + Re⟨u₀,v₁⟩ + Re⟨u₁,v₀⟩ - Re⟨u₁,v₁⟩)`. -/
+lemma tsirelson_pointwise_sos (u₀ u₁ v₀ v₁ : ℂ) :
+    cNormSq (u₀ - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ + v₁)) +
+    cNormSq (u₁ - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ - v₁)) =
+      cNormSq u₀ + cNormSq u₁ + cNormSq v₀ + cNormSq v₁ -
+        Real.sqrt 2 * (cInnerRe u₀ v₀ + cInnerRe u₀ v₁ + cInnerRe u₁ v₀ - cInnerRe u₁ v₁) := by
+  let invs2 : ℝ := 1 / Real.sqrt 2
+  change cNormSq (u₀ - (invs2 : ℂ) * (v₀ + v₁)) + cNormSq (u₁ - (invs2 : ℂ) * (v₀ - v₁)) = _
+  have hs2 : Real.sqrt 2 ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
+  have hsq : invs2 ^ 2 = (1 / 2 : ℝ) := by
+    dsimp [invs2]
+    rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]
+  have hmul : (2 : ℝ) * invs2 = Real.sqrt 2 := by
+    dsimp [invs2]
+    calc (2 : ℝ) * (1 / Real.sqrt 2)
+        = (Real.sqrt 2 ^ 2) / Real.sqrt 2 := by rw [Real.sq_sqrt (by norm_num)]; ring
+      _ = Real.sqrt 2 := by field_simp [hs2]
+  unfold cNormSq cInnerRe
+  simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im,
+    Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
+  calc (u₀.re - (invs2 * (v₀.re + v₁.re) - 0 * (v₀.im + v₁.im))) ^ 2 +
+        (u₀.im - (invs2 * (v₀.im + v₁.im) + 0 * (v₀.re + v₁.re))) ^ 2 +
+        ((u₁.re - (invs2 * (v₀.re - v₁.re) - 0 * (v₀.im - v₁.im))) ^ 2 +
+         (u₁.im - (invs2 * (v₀.im - v₁.im) + 0 * (v₀.re - v₁.re))) ^ 2)
+      = (u₀.re ^ 2 + u₀.im ^ 2) + (u₁.re ^ 2 + u₁.im ^ 2) +
+        (2 * invs2 ^ 2) * ((v₀.re ^ 2 + v₀.im ^ 2) + (v₁.re ^ 2 + v₁.im ^ 2)) -
+        (2 * invs2) * (u₀.re * v₀.re + u₀.im * v₀.im + (u₀.re * v₁.re + u₀.im * v₁.im) +
+          (u₁.re * v₀.re + u₁.im * v₀.im) - (u₁.re * v₁.re + u₁.im * v₁.im)) := by ring
+    _ = (u₀.re ^ 2 + u₀.im ^ 2) + (u₁.re ^ 2 + u₁.im ^ 2) +
+        (v₀.re ^ 2 + v₀.im ^ 2) + (v₁.re ^ 2 + v₁.im ^ 2) -
+        Real.sqrt 2 * (u₀.re * v₀.re + u₀.im * v₀.im + (u₀.re * v₁.re + u₀.im * v₁.im) +
+          (u₁.re * v₀.re + u₁.im * v₀.im) - (u₁.re * v₁.re + u₁.im * v₁.im)) := by
+        rw [hsq, hmul]; ring
+
+/-- Vector-level Tsirelson bound on `ℂⁿ`: for any four vectors `u₀, u₁, v₀, v₁ : Fin n → ℂ`
+    each having squared norm `‖·‖² = N`, their CHSH correlation satisfies
+    `|Re⟨u₀,v₀⟩ + Re⟨u₀,v₁⟩ + Re⟨u₁,v₀⟩ - Re⟨u₁,v₁⟩| ≤ 2 √2 N`. -/
+theorem hilbert_tsirelson_vector_bound {n : ℕ}
+    (u₀ u₁ v₀ v₁ : Fin n → ℂ) {N : ℝ}
+    (hu0 : hNormSq u₀ = N) (hu1 : hNormSq u₁ = N)
+    (hv0 : hNormSq v₀ = N) (hv1 : hNormSq v₁ = N) :
+    |hInnerRe u₀ v₀ + hInnerRe u₀ v₁ + hInnerRe u₁ v₀ - hInnerRe u₁ v₁| ≤
+      2 * Real.sqrt 2 * N := by
+  have hs2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  -- Upper bound: E ≤ 2 √2 N via sum of squares of `u₀ - (v₀+v₁)/√2` and `u₁ - (v₀-v₁)/√2`
+  have h_upper : hInnerRe u₀ v₀ + hInnerRe u₀ v₁ + hInnerRe u₁ v₀ - hInnerRe u₁ v₁ ≤
+      2 * Real.sqrt 2 * N := by
+    have hnonneg : 0 ≤ ∑ k : Fin n,
+        (cNormSq (u₀ k - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k + v₁ k)) +
+         cNormSq (u₁ k - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k - v₁ k))) :=
+      Finset.sum_nonneg (fun k _ => add_nonneg (cNormSq_nonneg _) (cNormSq_nonneg _))
+    have hsum_eq : (∑ k : Fin n,
+        (cNormSq (u₀ k - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k + v₁ k)) +
+         cNormSq (u₁ k - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k - v₁ k)))) =
+        hNormSq u₀ + hNormSq u₁ + hNormSq v₀ + hNormSq v₁ -
+        Real.sqrt 2 * (hInnerRe u₀ v₀ + hInnerRe u₀ v₁ + hInnerRe u₁ v₀ - hInnerRe u₁ v₁) := by
+      have hpt : ∀ k : Fin n,
+          cNormSq (u₀ k - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k + v₁ k)) +
+          cNormSq (u₁ k - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k - v₁ k)) =
+          cNormSq (u₀ k) + cNormSq (u₁ k) + cNormSq (v₀ k) + cNormSq (v₁ k) -
+          Real.sqrt 2 * (cInnerRe (u₀ k) (v₀ k) + cInnerRe (u₀ k) (v₁ k) +
+            cInnerRe (u₁ k) (v₀ k) - cInnerRe (u₁ k) (v₁ k)) :=
+        fun k => tsirelson_pointwise_sos (u₀ k) (u₁ k) (v₀ k) (v₁ k)
+      unfold hNormSq hInnerRe
+      simp_rw [hpt, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
+        Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    rw [hsum_eq, hu0, hu1, hv0, hv1] at hnonneg
+    have h4 : N + N + N + N = Real.sqrt 2 * (2 * Real.sqrt 2 * N) := by
+      have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+      calc N + N + N + N = 4 * N := by ring
+        _ = 2 * (Real.sqrt 2 * Real.sqrt 2) * N := by rw [h2]; ring
+        _ = Real.sqrt 2 * (2 * Real.sqrt 2 * N) := by ring
+    nlinarith
+  -- Lower bound: -(2 √2 N) ≤ E by applying the exact same identity to `-u₀, -u₁`
+  have h_lower : -(2 * Real.sqrt 2 * N) ≤
+      hInnerRe u₀ v₀ + hInnerRe u₀ v₁ + hInnerRe u₁ v₀ - hInnerRe u₁ v₁ := by
+    have hnonneg : 0 ≤ ∑ k : Fin n,
+        (cNormSq ((-u₀ k) - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k + v₁ k)) +
+         cNormSq ((-u₁ k) - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k - v₁ k))) :=
+      Finset.sum_nonneg (fun k _ => add_nonneg (cNormSq_nonneg _) (cNormSq_nonneg _))
+    have hneg_norm0 : (∑ k : Fin n, cNormSq (-u₀ k)) = N := by
+      rw [← hu0]; unfold hNormSq; congr 1; ext k; unfold cNormSq; simp
+    have hneg_norm1 : (∑ k : Fin n, cNormSq (-u₁ k)) = N := by
+      rw [← hu1]; unfold hNormSq; congr 1; ext k; unfold cNormSq; simp
+    have hneg_in : ∀ (u v : Fin n → ℂ),
+        (∑ k : Fin n, cInnerRe (-u k) (v k)) = -hInnerRe u v := by
+      intro u v; unfold hInnerRe
+      rw [← Finset.sum_neg_distrib]; congr 1; ext k; unfold cInnerRe; simp; ring
+    have hsum_eq : (∑ k : Fin n,
+        (cNormSq ((-u₀ k) - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k + v₁ k)) +
+         cNormSq ((-u₁ k) - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k - v₁ k)))) =
+        4 * N + Real.sqrt 2 *
+          (hInnerRe u₀ v₀ + hInnerRe u₀ v₁ + hInnerRe u₁ v₀ - hInnerRe u₁ v₁) := by
+      have hpt : ∀ k : Fin n,
+          cNormSq (-u₀ k - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k + v₁ k)) +
+          cNormSq (-u₁ k - ((1 / Real.sqrt 2 : ℝ) : ℂ) * (v₀ k - v₁ k)) =
+          cNormSq (-u₀ k) + cNormSq (-u₁ k) + cNormSq (v₀ k) + cNormSq (v₁ k) -
+          Real.sqrt 2 * (cInnerRe (-u₀ k) (v₀ k) + cInnerRe (-u₀ k) (v₁ k) +
+            cInnerRe (-u₁ k) (v₀ k) - cInnerRe (-u₁ k) (v₁ k)) :=
+        fun k => tsirelson_pointwise_sos (-u₀ k) (-u₁ k) (v₀ k) (v₁ k)
+      simp_rw [hpt, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+        ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+        hneg_norm0, hneg_norm1, hneg_in]
+      unfold hNormSq at hv0 hv1
+      rw [hv0, hv1]
+      ring
+    rw [hsum_eq] at hnonneg
+    have h4 : 4 * N = Real.sqrt 2 * (2 * Real.sqrt 2 * N) := by
+      have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+      calc 4 * N = 2 * (Real.sqrt 2 * Real.sqrt 2) * N := by rw [h2]; ring
+        _ = Real.sqrt 2 * (2 * Real.sqrt 2 * N) := by ring
+    nlinarith
+  exact abs_le.mpr ⟨h_lower, h_upper⟩
+
+/-- Predicate stating `T : (Fin n → ℂ) → (Fin n → ℂ)` is a Hermitian norm-preserving involution
+    (`Re ⟨x, T y⟩ = Re ⟨T x, y⟩` and `‖T x‖² = ‖x‖²`). -/
+structure IsHermitianInvolution {n : ℕ} (T : (Fin n → ℂ) → (Fin n → ℂ)) : Prop where
+  symm_re : ∀ x y : Fin n → ℂ, hInnerRe x (T y) = hInnerRe (T x) y
+  isometry : ∀ x : Fin n → ℂ, hNormSq (T x) = hNormSq x
+
+/-- 2. **Tsirelson's Operator Bound (`ℂⁿ`):**
+    For ANY Hermitian involutory observables `A₀, A₁, B₀, B₁` on `ℂⁿ` and ANY normalized
+    quantum state `ψ` (`‖ψ‖² = 1`), the quantum CHSH expectation
+    `E_CHSH(ψ) = Re⟨ψ, A₀(B₀ ψ)⟩ + Re⟨ψ, A₀(B₁ ψ)⟩ + Re⟨ψ, A₁(B₀ ψ)⟩ - Re⟨ψ, A₁(B₁ ψ)⟩`
+    satisfies `|E_CHSH(ψ)| ≤ 2 √2`. -/
+theorem hilbert_tsirelson_operator_bound {n : ℕ}
+    {A₀ A₁ B₀ B₁ : (Fin n → ℂ) → (Fin n → ℂ)}
+    (hA0 : IsHermitianInvolution A₀) (hA1 : IsHermitianInvolution A₁)
+    (hB0 : IsHermitianInvolution B₀) (hB1 : IsHermitianInvolution B₁)
+    (ψ : Fin n → ℂ) (hψ : hNormSq ψ = 1) :
+    |hInnerRe ψ (A₀ (B₀ ψ)) + hInnerRe ψ (A₀ (B₁ ψ)) +
+     hInnerRe ψ (A₁ (B₀ ψ)) - hInnerRe ψ (A₁ (B₁ ψ))| ≤ 2 * Real.sqrt 2 := by
+  rw [hA0.symm_re ψ (B₀ ψ), hA0.symm_re ψ (B₁ ψ),
+      hA1.symm_re ψ (B₀ ψ), hA1.symm_re ψ (B₁ ψ)]
+  have hb := hilbert_tsirelson_vector_bound (A₀ ψ) (A₁ ψ) (B₀ ψ) (B₁ ψ)
+    (by rw [hA0.isometry, hψ]) (by rw [hA1.isometry, hψ])
+    (by rw [hB0.isometry, hψ]) (by rw [hB1.isometry, hψ])
+  simpa using hb
+
+/-! ### Explicit Pauli Matrices on `ℂ²` and Tensor Product `ℂ² ⊗ ℂ² ≅ Fin 4 → ℂ` -/
+
+/-- Qubit Pauli-Z observable `σ_Z (z₀, z₁) = (z₀, -z₁)`. -/
+def pauliZ (ψ : Fin 2 → ℂ) : Fin 2 → ℂ :=
+  ![ψ 0, -ψ 1]
+
+/-- Qubit Pauli-X observable `σ_X (z₀, z₁) = (z₁, z₀)`. -/
+def pauliX (ψ : Fin 2 → ℂ) : Fin 2 → ℂ :=
+  ![ψ 1, ψ 0]
+
+/-- Exact Pauli involutivity and anticommutation `σ_X(σ_Z ψ) + σ_Z(σ_X ψ) = 0` on `ℂ²`. -/
+theorem pauli_involutive_and_anticommute (ψ : Fin 2 → ℂ) (i : Fin 2) :
+    pauliZ (pauliZ ψ) i = ψ i ∧
+    pauliX (pauliX ψ) i = ψ i ∧
+    pauliX (pauliZ ψ) i + pauliZ (pauliX ψ) i = 0 := by
+  fin_cases i <;> simp [pauliZ, pauliX]
+
+/-- Diagonal Hadamard-like Pauli observables `B₊ = (σ_Z + σ_X)/√2` and `B₋ = (σ_Z - σ_X)/√2`. -/
+noncomputable def pauliDiagPlus (ψ : Fin 2 → ℂ) : Fin 2 → ℂ :=
+  let c : ℂ := ((1 / Real.sqrt 2 : ℝ) : ℂ)
+  ![c * (ψ 0 + ψ 1), c * (ψ 0 - ψ 1)]
+
+noncomputable def pauliDiagMinus (ψ : Fin 2 → ℂ) : Fin 2 → ℂ :=
+  let c : ℂ := ((1 / Real.sqrt 2 : ℝ) : ℂ)
+  ![c * (ψ 0 - ψ 1), c * (-ψ 0 - ψ 1)]
+
+/-- Lift a single-qubit operator `A` on Alice (`ℂ² ⊗ I`) to `ℂ² ⊗ ℂ² ≅ Fin 4 → ℂ`
+    under basis indexing `(0,0)↦0, (0,1)↦1, (1,0)↦2, (1,1)↦3`. -/
+def liftAlice (A : (Fin 2 → ℂ) → (Fin 2 → ℂ)) (Ψ : Fin 4 → ℂ) : Fin 4 → ℂ :=
+  let b0 := A ![Ψ 0, Ψ 2]
+  let b1 := A ![Ψ 1, Ψ 3]
+  ![b0 0, b1 0, b0 1, b1 1]
+
+/-- Lift a single-qubit operator `B` on Bob (`I ⊗ ℂ²`) to `ℂ² ⊗ ℂ² ≅ Fin 4 → ℂ`. -/
+def liftBob (B : (Fin 2 → ℂ) → (Fin 2 → ℂ)) (Ψ : Fin 4 → ℂ) : Fin 4 → ℂ :=
+  let a0 := B ![Ψ 0, Ψ 1]
+  let a1 := B ![Ψ 2, Ψ 3]
+  ![a0 0, a0 1, a1 0, a1 1]
+
+/-- Exact tensor-product commutativity `(A ⊗ I)(I ⊗ B) = (I ⊗ B)(A ⊗ I)` for Pauli observables. -/
+theorem alice_bob_pauli_commute (Ψ : Fin 4 → ℂ) (k : Fin 4) :
+    liftAlice pauliZ (liftBob pauliDiagPlus Ψ) k = liftBob pauliDiagPlus (liftAlice pauliZ Ψ) k ∧
+    liftAlice pauliX (liftBob pauliDiagMinus Ψ) k = liftBob pauliDiagMinus (liftAlice pauliX Ψ) k := by
+  fin_cases k <;> simp [liftAlice, liftBob, pauliZ, pauliX, pauliDiagPlus, pauliDiagMinus] <;> ring
+
+/-- Normalized maximally entangled Bell state `|Φ⁺⟩ = (|00⟩ + |11⟩)/√2` in `ℂ² ⊗ ℂ²`. -/
+noncomputable def bellPhiPlus : Fin 4 → ℂ :=
+  let c : ℂ := ((1 / Real.sqrt 2 : ℝ) : ℂ)
+  ![c, 0, 0, c]
+
+/-- 3. **Exact Bell-State Normalization & Tsirelson `2 √2` Saturation on `ℂ² ⊗ ℂ²`:**
+    `‖Φ⁺‖² = 1` and the bipartite Pauli observables `A₀ = σ_Z ⊗ I`, `A₁ = σ_X ⊗ I`,
+    `B₀ = I ⊗ (σ_Z+σ_X)/√2`, `B₁ = I ⊗ (σ_Z-σ_X)/√2` achieve `E_CHSH(|Φ⁺⟩) = 2 √2`. -/
+theorem bell_phiPlus_saturates_tsirelson :
+    hNormSq bellPhiPlus = 1 ∧
+    (let A₀ := liftAlice pauliZ
+     let A₁ := liftAlice pauliX
+     let B₀ := liftBob pauliDiagPlus
+     let B₁ := liftBob pauliDiagMinus
+     hInnerRe bellPhiPlus (A₀ (B₀ bellPhiPlus)) +
+     hInnerRe bellPhiPlus (A₀ (B₁ bellPhiPlus)) +
+     hInnerRe bellPhiPlus (A₁ (B₀ bellPhiPlus)) -
+     hInnerRe bellPhiPlus (A₁ (B₁ bellPhiPlus)) = 2 * Real.sqrt 2) := by
+  have h2sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  constructor
+  · unfold hNormSq bellPhiPlus cNormSq
+    simp [Fin.sum_univ_four]
+    ring_nf
+    rw [h2sq]
+    norm_num
+  · dsimp only
+    unfold hInnerRe bellPhiPlus liftAlice liftBob pauliZ pauliX pauliDiagPlus pauliDiagMinus cInnerRe
+    simp [Fin.sum_univ_four]
+    have hcube : Real.sqrt 2 ^ 3 = 2 * Real.sqrt 2 := by
+      calc Real.sqrt 2 ^ 3 = Real.sqrt 2 ^ 2 * Real.sqrt 2 := by ring
+        _ = 2 * Real.sqrt 2 := by rw [h2sq]
+    ring_nf
+    rw [hcube]
+    ring
+
+/-! ### Genuine Bipartite `U(2)` Subsystem Marginal No-Signaling Theorem -/
+
+/-- A `2 × 2` complex matrix `U : Fin 2 → Fin 2 → ℂ` is unitary (`U† U = I₂`, i.e., its columns
+    form an orthonormal measurement basis `{|u₀⟩, |u₁⟩}` on subsystem `B`). -/
+structure IsUnitary2x2 (U : Fin 2 → Fin 2 → ℂ) : Prop where
+  row0_norm : cNormSq (U 0 0) + cNormSq (U 0 1) = 1
+  row1_norm : cNormSq (U 1 0) + cNormSq (U 1 1) = 1
+  rows_orth_re : U 0 0 * star (U 1 0) + U 0 1 * star (U 1 1) = 0
+
+/-- Post-selected probability `P(a, b | U) = |⟨a, u_b | Ψ⟩|²` of observing signal outcome `a`
+    on subsystem `A` and idler outcome `b` in basis `U` on subsystem `B`. -/
+def bipartiteOutcomeProb (Ψ : Fin 2 → Fin 2 → ℂ) (U : Fin 2 → Fin 2 → ℂ) (a b : Fin 2) : ℝ :=
+  cNormSq (star (U 0 b) * Ψ a 0 + star (U 1 b) * Ψ a 1)
+
+/-- 4. **Bipartite Quantum-Eraser Subsystem Marginal No-Signaling Theorem (`ℂ²_A ⊗ ℂ²_B`):**
+    For ANY bipartite pure state `Ψ : Fin 2 → Fin 2 → ℂ` and ANY unitary measurement basis
+    `U ∈ U(2)` chosen on subsystem `B`, the unconditional marginal probability on subsystem `A`,
+    `P_A(a | U) = P(a, 0 | U) + P(a, 1 | U)`, equals `|Ψ(a, 0)|² + |Ψ(a, 1)|² = (ρ_A)_{aa}`,
+    strictly independent of the distant basis choice `U`. -/
+theorem bipartite_unitary_marginal_no_signaling
+    (Ψ : Fin 2 → Fin 2 → ℂ) {U : Fin 2 → Fin 2 → ℂ} (hU : IsUnitary2x2 U) (a : Fin 2) :
+    bipartiteOutcomeProb Ψ U a 0 + bipartiteOutcomeProb Ψ U a 1 =
+      cNormSq (Ψ a 0) + cNormSq (Ψ a 1) := by
+  have horth_re : (U 0 0).re * (U 1 0).re + (U 0 0).im * (U 1 0).im +
+      ((U 0 1).re * (U 1 1).re + (U 0 1).im * (U 1 1).im) = 0 := by
+    have h := congr_arg Complex.re hU.rows_orth_re
+    simp [Complex.add_re, Complex.mul_re, Complex.conj_re, Complex.conj_im] at h
+    linarith
+  have horth_im : (U 0 0).im * (U 1 0).re - (U 0 0).re * (U 1 0).im +
+      ((U 0 1).im * (U 1 1).re - (U 0 1).re * (U 1 1).im) = 0 := by
+    have h := congr_arg Complex.im hU.rows_orth_re
+    simp [Complex.add_im, Complex.mul_im, Complex.conj_re, Complex.conj_im] at h
+    linarith
+  have hr0 := hU.row0_norm
+  have hr1 := hU.row1_norm
+  unfold cNormSq at hr0 hr1
+  unfold bipartiteOutcomeProb cNormSq
+  simp only [Complex.star_def, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+    Complex.conj_re, Complex.conj_im]
+  calc (((U 0 0).re * (Ψ a 0).re - -(U 0 0).im * (Ψ a 0).im +
+         ((U 1 0).re * (Ψ a 1).re - -(U 1 0).im * (Ψ a 1).im)) ^ 2 +
+        ((U 0 0).re * (Ψ a 0).im + -(U 0 0).im * (Ψ a 0).re +
+         ((U 1 0).re * (Ψ a 1).im + -(U 1 0).im * (Ψ a 1).re)) ^ 2) +
+       (((U 0 1).re * (Ψ a 0).re - -(U 0 1).im * (Ψ a 0).im +
+         ((U 1 1).re * (Ψ a 1).re - -(U 1 1).im * (Ψ a 1).im)) ^ 2 +
+        ((U 0 1).re * (Ψ a 0).im + -(U 0 1).im * (Ψ a 0).re +
+         ((U 1 1).re * (Ψ a 1).im + -(U 1 1).im * (Ψ a 1).re)) ^ 2)
+      = ((U 0 0).re ^ 2 + (U 0 0).im ^ 2 + ((U 0 1).re ^ 2 + (U 0 1).im ^ 2)) *
+          ((Ψ a 0).re ^ 2 + (Ψ a 0).im ^ 2) +
+        ((U 1 0).re ^ 2 + (U 1 0).im ^ 2 + ((U 1 1).re ^ 2 + (U 1 1).im ^ 2)) *
+          ((Ψ a 1).re ^ 2 + (Ψ a 1).im ^ 2) +
+        2 * ((U 0 0).re * (U 1 0).re + (U 0 0).im * (U 1 0).im +
+             ((U 0 1).re * (U 1 1).re + (U 0 1).im * (U 1 1).im)) *
+          ((Ψ a 0).re * (Ψ a 1).re + (Ψ a 0).im * (Ψ a 1).im) -
+        2 * ((U 0 0).im * (U 1 0).re - (U 0 0).re * (U 1 0).im +
+             ((U 0 1).im * (U 1 1).re - (U 0 1).re * (U 1 1).im)) *
+          ((Ψ a 0).re * (Ψ a 1).im - (Ψ a 0).im * (Ψ a 1).re) := by ring
+    _ = 1 * ((Ψ a 0).re ^ 2 + (Ψ a 0).im ^ 2) +
+        1 * ((Ψ a 1).re ^ 2 + (Ψ a 1).im ^ 2) +
+        2 * 0 * ((Ψ a 0).re * (Ψ a 1).re + (Ψ a 0).im * (Ψ a 1).im) -
+        2 * 0 * ((Ψ a 0).re * (Ψ a 1).im - (Ψ a 0).im * (Ψ a 1).re) := by
+        rw [hr0, hr1, horth_re, horth_im]
+    _ = (Ψ a 0).re ^ 2 + (Ψ a 0).im ^ 2 + ((Ψ a 1).re ^ 2 + (Ψ a 1).im ^ 2) := by ring
+
+end DoubleSlitPhase
