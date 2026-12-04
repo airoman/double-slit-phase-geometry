@@ -65,7 +65,7 @@ def generate_svg():
   <text x="847" y="318" fill="#3fb950" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">Tsirelson Q</text>
   <text x="790" y="72" fill="#3fb950" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">Bell–CHSH Violation (|S| ≤ 2 &lt; 2√2)</text>
 
-  <text x="480" y="362" fill="#8b949e" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">Machine-Verified in Lean 4 (8 Modules, 0 sorry) — Companion to riemann-dipolar-geometry (DOI: 10.5281/zenodo.24556170)</text>
+  <text x="480" y="362" fill="#8b949e" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">Machine-Verified in Lean 4 (9 Modules, 6,588 Lake jobs, 0 sorry) — double-slit-phase-geometry</text>
 </svg>
 """
     out = os.path.join(FIG_DIR, "fig1_double_slit_chsh_and_eraser.svg")

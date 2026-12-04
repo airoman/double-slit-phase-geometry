@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pure-Python Numerical Verifier for Double-Slit Phase Geometry (8 Lean 4 Modules).
+Pure-Python Numerical Verifier for Double-Slit Phase Geometry (9 Lean 4 Modules).
 
 Verifies:
   1. Born superposition bounds & destructive cancellation
