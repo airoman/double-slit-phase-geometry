@@ -39,7 +39,7 @@ Originating from the branchless unit-sphere and Clifford Torus ($`\mathbb{T}^2 \
 | 6 | <code>Quantum<wbr>Eraser<wbr>And<wbr>Entropy<wbr>.lean</code> | Post-selected fringes $`I_\pm`$, algebraic channel sum $`I_+ + I_- = A_1^2 + A_2^2`$, qubit purity $`\frac{1}{2} \le \mathrm{Tr}(\rho^2) \le 1`$ |
 | 7 | <code>Bell<wbr>CHSHAnd<wbr>Tsirelson<wbr>Bound<wbr>.lean</code> | Classical LHV scalar bound $`\vert S_{\mathrm{LHV}}\vert \le 2`$ vs. arithmetic value $`2\sqrt{2} > 2`$ |
 | 8 | <code>Master<wbr>Double<wbr>Slit<wbr>Synthesis<wbr>.lean</code> | Synthesis theorem (`double_slit_phase_synthesis`) of scalar & $`S^3`$ modules |
-| 9 | <code>Hilbert<wbr>Space<wbr>Pauli<wbr>Tsirelson<wbr>And<wbr>Marginals<wbr>.lean</code> | **Complex Hilbert `ℂⁿ` Born law, commuting (`≤ 2`) vs. Tsirelson (`≤ 2√2`) bounds, Pauli `ℂ²⊗ℂ²` Bell saturation, arbitrary-dim `ℂ^m⊗ℂ^d` `U(d)` marginal no-signaling, & reduced purity `Tr(ρ_A²) = ½(1 + D² + V²)`** |
+| 9 | <code>Hilbert<wbr>Space<wbr>Pauli<wbr>Tsirelson<wbr>And<wbr>Marginals<wbr>.lean</code> | **Complex Hilbert `ℂⁿ` Tsirelson (`≤ 2√2`), arbitrary-dim `ℂ^m⊗ℂ^d` `U(d)` no-signaling, `N`-slit Dürr duality & Schmidt-minor `iff` separability (`∀ N ≥ 2, d`), & Clifford–Wehner `m`-observable hypersphere bound (`∑ ⟨A_r⟩² ≤ ‖ψ‖⁴`, `∀ m, n`)** |
 
 ---
 

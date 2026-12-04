@@ -72,3 +72,15 @@ info: 'DoubleSlitPhase.general_bipartite_unitary_marginal_no_signaling' depends 
 /-- info: 'DoubleSlitPhase.twoSlit_reduced_purity_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms DoubleSlitPhase.twoSlit_reduced_purity_decomposition
+
+/-- info: 'DoubleSlitPhase.nSlit_schmidt_deficit_and_durr_duality_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms DoubleSlitPhase.nSlit_schmidt_deficit_and_durr_duality_iff
+
+/--
+info: 'DoubleSlitPhase.clifford_wehner_anticommuting_hypersphere_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms DoubleSlitPhase.clifford_wehner_anticommuting_hypersphere_bound

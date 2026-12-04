@@ -542,4 +542,385 @@ theorem twoSlit_reduced_purity_decomposition {d : ℕ}
   rw [hp1]
   ring
 
+/-! ### Universal `N`-Slit Schmidt-Minor Entanglement Deficit, Dürr Duality (`iff`), & Clifford–Wehner Bounds -/
+
+/-- Marginal slit probability `p_a = ∑_{k : Fin d} |Ψ(a, k)|²` for an `N`-slit state in `ℂ^N_A ⊗ ℂ^d_B`. -/
+def slitProb {N d : ℕ} (Ψ : Fin N → Fin d → ℂ) (a : Fin N) : ℝ :=
+  ∑ k : Fin d, cNormSq (Ψ a k)
+
+/-- Dürr (2001) normalized `N`-slit path predictability `D_N²(Ψ) = (N / (N - 1)) ∑_a (p_a - 1/N)²`. -/
+noncomputable def durrPredictabilitySq {N d : ℕ} (Ψ : Fin N → Fin d → ℂ) : ℝ :=
+  ((N : ℝ) / ((N : ℝ) - 1)) * ∑ a : Fin N, (slitProb Ψ a - 1 / (N : ℝ)) ^ 2
+
+/-- Dürr (2001) normalized `N`-slit `L²` quantum fringe coherence `V_N²(Ψ) = (N / (N - 1)) ∑_{a ≠ a'} |(ρ_A)_{a,a'}|²`. -/
+noncomputable def durrCoherenceSq {N d : ℕ} (Ψ : Fin N → Fin d → ℂ) : ℝ :=
+  ((N : ℝ) / ((N : ℝ) - 1)) *
+    ∑ a : Fin N, ∑ a' : Fin N, if a = a' then (0 : ℝ) else cNormSq (reducedDensityA Ψ a a')
+
+/-- Total squared `2 × 2` Schmidt-minor entanglement deficit (`I`-concurrence) across `ℂ^N_A ⊗ ℂ^d_B`:
+    `E_{N,d}(Ψ) = (1/2) ∑_{a, a' : Fin N} ∑_{k, j : Fin d} |Ψ(a,k) Ψ(a',j) - Ψ(a,j) Ψ(a',k)|²`. -/
+noncomputable def schmidtMinorDeficit {N d : ℕ} (Ψ : Fin N → Fin d → ℂ) : ℝ :=
+  (1 / 2 : ℝ) * ∑ a : Fin N, ∑ a' : Fin N, ∑ k : Fin d, ∑ j : Fin d,
+    cNormSq (Ψ a k * Ψ a' j - Ψ a j * Ψ a' k)
+
+private theorem cNormSq_eq_zero_iff (z : ℂ) : cNormSq z = 0 ↔ z = 0 := by
+  constructor
+  · intro h
+    unfold cNormSq at h
+    have hr : z.re = 0 := by nlinarith [sq_nonneg z.re, sq_nonneg z.im]
+    have hi : z.im = 0 := by nlinarith [sq_nonneg z.re, sq_nonneg z.im]
+    exact Complex.ext hr hi
+  · intro hz; subst hz; unfold cNormSq; simp
+
+private theorem pairwise_schmidt_lagrange {d : ℕ} (u v : Fin d → ℂ) :
+    (∑ k : Fin d, cNormSq (u k)) * (∑ j : Fin d, cNormSq (v j)) -
+      cNormSq (∑ k : Fin d, u k * star (v k)) =
+    (1 / 2 : ℝ) * ∑ k : Fin d, ∑ j : Fin d, cNormSq (u k * v j - u j * v k) := by
+  have hterm1 : (∑ k : Fin d, cNormSq (u k)) * (∑ j : Fin d, cNormSq (v j)) =
+      ∑ k : Fin d, ∑ j : Fin d, cNormSq (u k) * cNormSq (v j) := by
+    rw [Finset.sum_mul]
+    congr 1; ext k; rw [Finset.mul_sum]
+  have hterm2 : cNormSq (∑ k : Fin d, u k * star (v k)) =
+      ∑ k : Fin d, ∑ j : Fin d, ((u k * star (v k)) * star (u j * star (v j))).re := by
+    rw [cNormSq_eq_mul_conj_re, star_sum, Finset.sum_mul]
+    simp_rw [Finset.mul_sum]
+    rw [Complex.re_sum]
+    congr 1; ext k; rw [Complex.re_sum]
+  have hsymm : (∑ k : Fin d, ∑ j : Fin d, cNormSq (u j) * cNormSq (v k)) =
+      ∑ k : Fin d, ∑ j : Fin d, cNormSq (u k) * cNormSq (v j) := by
+    rw [Finset.sum_comm]
+  have hpt : ∀ k j : Fin d,
+      cNormSq (u k * v j - u j * v k) =
+      cNormSq (u k) * cNormSq (v j) + cNormSq (u j) * cNormSq (v k) -
+        2 * ((u k * star (v k)) * star (u j * star (v j))).re := by
+    intro k j
+    unfold cNormSq
+    simp [Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im,
+      Complex.conj_re, Complex.conj_im, sq]
+    ring
+  have h2sum : (∑ k : Fin d, ∑ j : Fin d, 2 * ((u k * star (v k)) * star (u j * star (v j))).re) =
+      2 * ∑ k : Fin d, ∑ j : Fin d, ((u k * star (v k)) * star (u j * star (v j))).re := by
+    rw [Finset.mul_sum]; congr 1; ext k; rw [Finset.mul_sum]
+  simp_rw [hpt, Finset.sum_sub_distrib, Finset.sum_add_distrib, hsymm, h2sum]
+  rw [hterm1, hterm2]
+  ring
+
+/-- 7. **Universal `N`-Slit Dürr Complementarity, Exact Schmidt-Minor Deficit & Separability `iff` (`∀ N d : ℕ`):**
+    For ANY `N`-slit interferometer (`2 ≤ N`) coupled to ANY `d`-dimensional environment `ℂ^d_B`
+    with normalized state `∑_{a : Fin N} p_a = 1`:
+    1. Exact purity–entanglement conservation: `1 - Tr(ρ_A²) = schmidtMinorDeficit Ψ ≥ 0`.
+    2. Exact `N`-slit Dürr identity: `D_N²(Ψ) + V_N²(Ψ) = (N * Tr(ρ_A²) - 1) / (N - 1) ≤ 1`.
+    3. **Exact Separability Saturation (`iff`):** `D_N²(Ψ) + V_N²(Ψ) = 1` holds **if and only if**
+       every `2 × 2` Schmidt minor vanishes (`∀ a a' k j, Ψ(a,k)*Ψ(a',j) = Ψ(a,j)*Ψ(a',k)`). -/
+theorem nSlit_schmidt_deficit_and_durr_duality_iff {N d : ℕ} (hN : 2 ≤ N)
+    (Ψ : Fin N → Fin d → ℂ) (hnorm : (∑ a : Fin N, slitProb Ψ a) = 1) :
+    (1 - reducedPurityA Ψ = schmidtMinorDeficit Ψ) ∧
+    (durrPredictabilitySq Ψ + durrCoherenceSq Ψ =
+      ((N : ℝ) * reducedPurityA Ψ - 1) / ((N : ℝ) - 1)) ∧
+    (durrPredictabilitySq Ψ + durrCoherenceSq Ψ ≤ 1) ∧
+    (durrPredictabilitySq Ψ + durrCoherenceSq Ψ = 1 ↔
+      ∀ (a a' : Fin N) (k j : Fin d), Ψ a k * Ψ a' j = Ψ a j * Ψ a' k) := by
+  have hN_real : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hN_pos : (0 : ℝ) < (N : ℝ) := by linarith
+  have hNm1_pos : (0 : ℝ) < (N : ℝ) - 1 := by linarith
+  have hN_ne : (N : ℝ) ≠ 0 := ne_of_gt hN_pos
+  have hNm1_ne : (N : ℝ) - 1 ≠ 0 := ne_of_gt hNm1_pos
+  -- Step 1: 1 - Tr(ρ_A²) = schmidtMinorDeficit Ψ
+  have hpurity_def : 1 - reducedPurityA Ψ = schmidtMinorDeficit Ψ := by
+    have h1 : (1 : ℝ) = ∑ a : Fin N, ∑ a' : Fin N, slitProb Ψ a * slitProb Ψ a' := by
+      calc (1 : ℝ) = (∑ a : Fin N, slitProb Ψ a) * (∑ a' : Fin N, slitProb Ψ a') := by
+            rw [hnorm]; ring
+        _ = ∑ a : Fin N, ∑ a' : Fin N, slitProb Ψ a * slitProb Ψ a' := by
+            rw [Finset.sum_mul]; congr 1; ext a; rw [Finset.mul_sum]
+    have hsub : (∑ a : Fin N, ∑ a' : Fin N, slitProb Ψ a * slitProb Ψ a') -
+        reducedPurityA Ψ = schmidtMinorDeficit Ψ := by
+      unfold reducedPurityA schmidtMinorDeficit
+      rw [Finset.mul_sum]
+      simp_rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+      congr 1; ext a; congr 1; ext a'
+      simp_rw [← Finset.mul_sum]
+      exact pairwise_schmidt_lagrange (Ψ a) (Ψ a')
+    linarith [h1, hsub]
+  -- Step 2: Diagonal of reducedDensityA equals slitProb
+  have hdiag_norm : ∀ a : Fin N, cNormSq (reducedDensityA Ψ a a) = (slitProb Ψ a) ^ 2 := by
+    intro a
+    have him : (reducedDensityA Ψ a a).im = 0 := by
+      unfold reducedDensityA
+      rw [Complex.im_sum]
+      apply Finset.sum_eq_zero; intro k _
+      simp [Complex.mul_im, Complex.conj_re, Complex.conj_im]; ring
+    have hre : (reducedDensityA Ψ a a).re = slitProb Ψ a := by
+      unfold reducedDensityA slitProb cNormSq
+      rw [Complex.re_sum]
+      congr 1; ext k
+      simp [Complex.mul_re, Complex.conj_re, Complex.conj_im, sq]
+    unfold cNormSq
+    rw [him, hre]; ring
+  -- Step 3: D_N² + V_N² = (N * Tr(ρ_A²) - 1) / (N - 1)
+  have hdurr_eq : durrPredictabilitySq Ψ + durrCoherenceSq Ψ =
+      ((N : ℝ) * reducedPurityA Ψ - 1) / ((N : ℝ) - 1) := by
+    unfold durrPredictabilitySq durrCoherenceSq reducedPurityA
+    have hpred : (∑ a : Fin N, (slitProb Ψ a - 1 / (N : ℝ)) ^ 2) =
+        (∑ a : Fin N, (slitProb Ψ a) ^ 2) - 1 / (N : ℝ) := by
+      have hexp : ∀ a : Fin N,
+          (slitProb Ψ a - 1 / (N : ℝ)) ^ 2 =
+          (slitProb Ψ a) ^ 2 - (2 / (N : ℝ)) * slitProb Ψ a + (1 / (N : ℝ)) ^ 2 := by
+        intro a; ring
+      simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+      rw [hnorm]
+      simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+      field_simp [hN_ne]
+      ring
+    have hcoh : (∑ a : Fin N, ∑ a' : Fin N,
+          if a = a' then (0 : ℝ) else cNormSq (reducedDensityA Ψ a a')) =
+        (∑ a : Fin N, ∑ a' : Fin N, cNormSq (reducedDensityA Ψ a a')) -
+          ∑ a : Fin N, (slitProb Ψ a) ^ 2 := by
+      have hsplit : ∀ a : Fin N,
+          (∑ a' : Fin N, cNormSq (reducedDensityA Ψ a a')) =
+          (slitProb Ψ a) ^ 2 +
+            ∑ a' : Fin N, if a = a' then (0 : ℝ) else cNormSq (reducedDensityA Ψ a a') := by
+        intro a
+        have hpt : ∀ a' : Fin N,
+            cNormSq (reducedDensityA Ψ a a') =
+            (if a = a' then cNormSq (reducedDensityA Ψ a a') else 0) +
+            (if a = a' then (0 : ℝ) else cNormSq (reducedDensityA Ψ a a')) := by
+          intro a'; split_ifs <;> ring
+        conv_lhs => arg 2; ext a'; rw [hpt a']
+        rw [Finset.sum_add_distrib]
+        simp [hdiag_norm a]
+      have hsum_split : (∑ a : Fin N, ∑ a' : Fin N, cNormSq (reducedDensityA Ψ a a')) =
+          (∑ a : Fin N, (slitProb Ψ a) ^ 2) +
+          ∑ a : Fin N, ∑ a' : Fin N,
+            if a = a' then (0 : ℝ) else cNormSq (reducedDensityA Ψ a a') := by
+        simp_rw [hsplit, Finset.sum_add_distrib]
+      linarith
+    rw [hpred, hcoh]
+    field_simp [hN_ne, hNm1_ne]
+    ring
+  -- Step 4: Nonnegativity of schmidtMinorDeficit & inequality ≤ 1 + iff saturation
+  have hdef_nonneg : 0 ≤ schmidtMinorDeficit Ψ := by
+    unfold schmidtMinorDeficit
+    apply mul_nonneg (by norm_num)
+    exact Finset.sum_nonneg (fun a _ => Finset.sum_nonneg (fun a' _ =>
+      Finset.sum_nonneg (fun k _ => Finset.sum_nonneg (fun j _ => cNormSq_nonneg _))))
+  have hgap : 1 - (durrPredictabilitySq Ψ + durrCoherenceSq Ψ) =
+      ((N : ℝ) / ((N : ℝ) - 1)) * schmidtMinorDeficit Ψ := by
+    rw [hdurr_eq, ← hpurity_def]
+    field_simp [hNm1_ne]
+    ring
+  have hle1 : durrPredictabilitySq Ψ + durrCoherenceSq Ψ ≤ 1 := by
+    have hprod_nonneg : 0 ≤ ((N : ℝ) / ((N : ℝ) - 1)) * schmidtMinorDeficit Ψ :=
+      mul_nonneg (div_nonneg (le_of_lt hN_pos) (le_of_lt hNm1_pos)) hdef_nonneg
+    linarith [hgap]
+  refine ⟨hpurity_def, hdurr_eq, hle1, ?_⟩
+  have hfac_ne : ((N : ℝ) / ((N : ℝ) - 1)) * (1 / 2 : ℝ) ≠ 0 := by positivity
+  constructor
+  · intro hsat
+    have hdef_zero : schmidtMinorDeficit Ψ = 0 := by
+      have h0 : ((N : ℝ) / ((N : ℝ) - 1)) * schmidtMinorDeficit Ψ = 0 := by linarith [hgap, hsat]
+      exact (mul_eq_zero.mp h0).resolve_left (div_ne_zero hN_ne hNm1_ne)
+    unfold schmidtMinorDeficit at hdef_zero
+    have hsum0 : (∑ a : Fin N, ∑ a' : Fin N, ∑ k : Fin d, ∑ j : Fin d,
+        cNormSq (Ψ a k * Ψ a' j - Ψ a j * Ψ a' k)) = 0 :=
+      (mul_eq_zero.mp hdef_zero).resolve_left (by norm_num)
+    rw [Finset.sum_eq_zero_iff_of_nonneg (fun a _ => Finset.sum_nonneg (fun a' _ =>
+      Finset.sum_nonneg (fun k _ => Finset.sum_nonneg (fun j _ => cNormSq_nonneg _))))] at hsum0
+    intro a a' k j
+    have ha := hsum0 a (Finset.mem_univ a)
+    rw [Finset.sum_eq_zero_iff_of_nonneg (fun a' _ =>
+      Finset.sum_nonneg (fun k _ => Finset.sum_nonneg (fun j _ => cNormSq_nonneg _)))] at ha
+    have ha' := ha a' (Finset.mem_univ a')
+    rw [Finset.sum_eq_zero_iff_of_nonneg (fun k _ =>
+      Finset.sum_nonneg (fun j _ => cNormSq_nonneg _))] at ha'
+    have hk := ha' k (Finset.mem_univ k)
+    rw [Finset.sum_eq_zero_iff_of_nonneg (fun j _ => cNormSq_nonneg _)] at hk
+    have hj := hk j (Finset.mem_univ j)
+    exact sub_eq_zero.mp ((cNormSq_eq_zero_iff _).mp hj)
+  · intro hsep
+    have hdef_zero : schmidtMinorDeficit Ψ = 0 := by
+      unfold schmidtMinorDeficit
+      have hpt : ∀ (a a' : Fin N) (k j : Fin d),
+          cNormSq (Ψ a k * Ψ a' j - Ψ a j * Ψ a' k) = 0 := by
+        intro a a' k j
+        rw [sub_eq_zero.mpr (hsep a a' k j)]
+        exact (cNormSq_eq_zero_iff 0).mpr rfl
+      simp [hpt]
+    linarith [hgap, show ((N : ℝ) / ((N : ℝ) - 1)) * schmidtMinorDeficit Ψ = 0 by
+      rw [hdef_zero, mul_zero]]
+
+/-- Helper: Clifford anticommutation `A r (A s ψ) + A s (A r ψ) = 0` of Hermitian operators
+    implies exact real-inner-product orthogonality `Re ⟨A r ψ, A s ψ⟩ = 0` on every state `ψ`. -/
+theorem anticommuting_hermitian_orthog {n : ℕ}
+    {T S : (Fin n → ℂ) → (Fin n → ℂ)}
+    (hT : IsHermitianInvolution T) (hS : IsHermitianInvolution S)
+    (hanti : ∀ x : Fin n → ℂ, ∀ k : Fin n, T (S x) k + S (T x) k = 0)
+    (ψ : Fin n → ℂ) :
+    hInnerRe (T ψ) (S ψ) = 0 := by
+  have h1 : hInnerRe (T ψ) (S ψ) = hInnerRe ψ (T (S ψ)) := (hT.symm_re ψ (S ψ)).symm
+  have hsymm : hInnerRe (T ψ) (S ψ) = hInnerRe (S ψ) (T ψ) := by
+    unfold hInnerRe cInnerRe; congr 1; ext k; ring
+  have h2 : hInnerRe (T ψ) (S ψ) = hInnerRe ψ (S (T ψ)) := by
+    rw [hsymm]; exact (hS.symm_re ψ (T ψ)).symm
+  have hsum : hInnerRe ψ (T (S ψ)) + hInnerRe ψ (S (T ψ)) = 0 := by
+    unfold hInnerRe cInnerRe
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_eq_zero; intro k _
+    have hk := hanti ψ k
+    have hre : (T (S ψ) k + S (T ψ) k).re = 0 := by rw [hk]; simp
+    have him : (T (S ψ) k + S (T ψ) k).im = 0 := by rw [hk]; simp
+    simp [Complex.add_re, Complex.add_im] at hre him
+    calc (ψ k).re * (T (S ψ) k).re + (ψ k).im * (T (S ψ) k).im +
+          ((ψ k).re * (S (T ψ) k).re + (ψ k).im * (S (T ψ) k).im)
+        = (ψ k).re * ((T (S ψ) k).re + (S (T ψ) k).re) +
+          (ψ k).im * ((T (S ψ) k).im + (S (T ψ) k).im) := by ring
+      _ = 0 := by rw [hre, him]; ring
+  linarith
+
+/-- 8. **Clifford–Wehner Arbitrary-`m` Anticommuting Observable Hypersphere Theorem (`∀ m n : ℕ`):**
+    For ANY `m : ℕ` pairwise anticommuting Hermitian involutions `A_0, ..., A_{m-1}` on `ℂ^n`
+    (`A_r² = I` via `‖A_r ψ‖² = ‖ψ‖²` and `A_r A_s + A_s A_r = 0` for `r ≠ s`) and ANY `ψ ∈ ℂ^n`:
+    1. **Quadratic Hypersphere Uncertainty Bound:** `∑_{r : Fin m} (Re ⟨ψ, A_r ψ⟩)² ≤ ‖ψ‖⁴`
+       (so for unit states `‖ψ‖² = 1`, the expectation vector `(⟨A_0⟩, ..., ⟨A_{m-1}⟩)` is trapped inside
+       the Euclidean unit ball `B^m`, in sharp contrast to `m` commuting involutions reaching `∑ ⟨A_r⟩² = m`!).
+    2. **Weighted Clifford Bell / Uncertainty Ceiling:** For any real weights `c : Fin m → ℝ`,
+       `|∑_{r : Fin m} c_r Re ⟨ψ, A_r ψ⟩| ≤ √(∑_{r : Fin m} c_r²) * ‖ψ‖²` (`≤ √m` for `c_r = ±1`). -/
+theorem clifford_wehner_anticommuting_hypersphere_bound {m n : ℕ}
+    (A : Fin m → (Fin n → ℂ) → (Fin n → ℂ))
+    (hInv : ∀ r : Fin m, IsHermitianInvolution (A r))
+    (hAnti : ∀ r s : Fin m, r ≠ s → ∀ x : Fin n → ℂ, ∀ k : Fin n,
+      A r (A s x) k + A s (A r x) k = 0)
+    (ψ : Fin n → ℂ) :
+    (∑ r : Fin m, (hInnerRe ψ (A r ψ)) ^ 2 ≤ (hNormSq ψ) ^ 2) ∧
+    (∀ c : Fin m → ℝ,
+      |∑ r : Fin m, c r * hInnerRe ψ (A r ψ)| ≤
+        Real.sqrt (∑ r : Fin m, (c r) ^ 2) * hNormSq ψ) := by
+  have horth : ∀ r s : Fin m, r ≠ s → hInnerRe (A r ψ) (A s ψ) = 0 :=
+    fun r s hrs => anticommuting_hermitian_orthog (hInv r) (hInv s) (hAnti r s hrs) ψ
+  -- Norm of any real linear combination `W_d(k) = ∑ r, d_r (A_r ψ)(k)` equals `(∑ d_r²) * ‖ψ‖²`
+  have hcomb_norm : ∀ d : Fin m → ℝ,
+      hNormSq (fun k => ∑ r : Fin m, ((d r : ℝ) : ℂ) * A r ψ k) =
+        (∑ r : Fin m, (d r) ^ 2) * hNormSq ψ := by
+    intro d
+    have hpt : ∀ k : Fin n,
+        cNormSq (∑ r : Fin m, ((d r : ℝ) : ℂ) * A r ψ k) =
+        ∑ r : Fin m, ∑ s : Fin m, (d r * d s) * cInnerRe (A r ψ k) (A s ψ k) := by
+      intro k
+      rw [cNormSq_eq_mul_conj_re, star_sum, Finset.sum_mul]
+      simp_rw [Finset.mul_sum]
+      rw [Complex.re_sum]
+      congr 1; ext r; rw [Complex.re_sum]; congr 1; ext s
+      unfold cInnerRe
+      simp [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+        Complex.ofReal_re, Complex.ofReal_im]
+      ring
+    unfold hNormSq
+    simp_rw [hpt]
+    rw [Finset.sum_comm]
+    have hswap : (∑ r : Fin m, ∑ k : Fin n, ∑ s : Fin m,
+          (d r * d s) * cInnerRe (A r ψ k) (A s ψ k)) =
+        ∑ r : Fin m, ∑ s : Fin m, (d r * d s) * hInnerRe (A r ψ) (A s ψ) := by
+      congr 1; ext r; rw [Finset.sum_comm]
+      congr 1; ext s; unfold hInnerRe; rw [Finset.mul_sum]
+    rw [hswap]
+    have hdiag : ∀ r : Fin m,
+        (∑ s : Fin m, (d r * d s) * hInnerRe (A r ψ) (A s ψ)) = (d r) ^ 2 * hNormSq ψ := by
+      intro r
+      have hite : ∀ s : Fin m,
+          (d r * d s) * hInnerRe (A r ψ) (A s ψ) =
+          if s = r then (d r) ^ 2 * hNormSq ψ else 0 := by
+        intro s
+        by_cases hsr : s = r
+        · subst hsr
+          have hiso : hInnerRe (A s ψ) (A s ψ) = hNormSq ψ := by
+            have hn : hInnerRe (A s ψ) (A s ψ) = hNormSq (A s ψ) := by
+              unfold hInnerRe hNormSq cInnerRe cNormSq; congr 1; ext k; ring
+            rw [hn, (hInv s).isometry ψ]
+          simp [hiso, sq]
+        · simp [hsr, horth r s (Ne.symm hsr)]
+      simp_rw [hite]
+      simp
+    simp_rw [hdiag, ← Finset.sum_mul]
+    rfl
+  -- Inner product `Re ⟨ψ, W_d⟩ = ∑ r, d_r Re ⟨ψ, A_r ψ⟩`
+  have hcomb_inner : ∀ d : Fin m → ℝ,
+      hInnerRe ψ (fun k => ∑ r : Fin m, ((d r : ℝ) : ℂ) * A r ψ k) =
+        ∑ r : Fin m, d r * hInnerRe ψ (A r ψ) := by
+    intro d
+    unfold hInnerRe
+    have hpt : ∀ k : Fin n,
+        cInnerRe (ψ k) (∑ r : Fin m, ((d r : ℝ) : ℂ) * A r ψ k) =
+        ∑ r : Fin m, d r * cInnerRe (ψ k) (A r ψ k) := by
+      intro k
+      unfold cInnerRe
+      rw [Complex.re_sum, Complex.im_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      congr 1; ext r
+      simp [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
+      ring
+    simp_rw [hpt]
+    rw [Finset.sum_comm]
+    congr 1; ext r; rw [← Finset.mul_sum]
+  -- Part 1: Quadratic hypersphere bound via `0 ≤ hNormSq (N • ψ - W_e)`
+  have hquad : ∑ r : Fin m, (hInnerRe ψ (A r ψ)) ^ 2 ≤ (hNormSq ψ) ^ 2 := by
+    let N := hNormSq ψ
+    let e : Fin m → ℝ := fun r => hInnerRe ψ (A r ψ)
+    let W : Fin n → ℂ := fun k => ∑ r : Fin m, ((e r : ℝ) : ℂ) * A r ψ k
+    by_cases hN0 : N = 0
+    · dsimp [N] at hN0
+      have hψ0 : ∀ k : Fin n, ψ k = 0 := by
+        have hsum0 : ∑ k : Fin n, cNormSq (ψ k) = 0 := hN0
+        rw [Finset.sum_eq_zero_iff_of_nonneg (fun k _ => cNormSq_nonneg (ψ k))] at hsum0
+        intro k
+        exact (cNormSq_eq_zero_iff (ψ k)).mp (hsum0 k (Finset.mem_univ k))
+      have he0 : ∀ r : Fin m, e r = 0 := by
+        intro r; dsimp [e]; unfold hInnerRe cInnerRe; simp [hψ0]
+      simp [e, he0, hN0]
+    · have hN_pos : 0 < N := lt_of_le_of_ne (hNormSq_nonneg ψ) (Ne.symm hN0)
+      have hdiff_nonneg : 0 ≤ hNormSq (fun k => ((N : ℝ) : ℂ) * ψ k - W k) :=
+        hNormSq_nonneg _
+      have hdiff_expand : hNormSq (fun k => ((N : ℝ) : ℂ) * ψ k - W k) =
+          N * (N ^ 2 - ∑ r : Fin m, (e r) ^ 2) := by
+        have hpt : ∀ k : Fin n,
+            cNormSq (((N : ℝ) : ℂ) * ψ k - W k) =
+            N ^ 2 * cNormSq (ψ k) + cNormSq (W k) - 2 * N * cInnerRe (ψ k) (W k) := by
+          intro k
+          rw [cNormSq_sub, cNormSq_smul_real]
+          have hin : cInnerRe (((N : ℝ) : ℂ) * ψ k) (W k) = N * cInnerRe (ψ k) (W k) := by
+            unfold cInnerRe
+            simp [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]; ring
+          rw [hin]; ring
+        unfold hNormSq
+        simp_rw [hpt, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+        change N ^ 2 * hNormSq ψ + hNormSq W - 2 * N * hInnerRe ψ W =
+          N * (N ^ 2 - ∑ r : Fin m, (e r) ^ 2)
+        rw [hcomb_norm e, hcomb_inner e]
+        have he_sq : (∑ r : Fin m, e r * hInnerRe ψ (A r ψ)) = ∑ r : Fin m, (e r) ^ 2 := by
+          congr 1; ext r; dsimp [e]; ring
+        rw [he_sq]
+        dsimp [N]
+        ring
+      rw [hdiff_expand] at hdiff_nonneg
+      have hsub_nonneg : 0 ≤ N ^ 2 - ∑ r : Fin m, (e r) ^ 2 :=
+        nonneg_of_mul_nonneg_right hdiff_nonneg hN_pos
+      dsimp [e, N] at hsub_nonneg
+      linarith
+  refine ⟨hquad, ?_⟩
+  -- Part 2: Weighted bound via Cauchy–Schwarz on `Fin m` + Part 1
+  intro c
+  have hcs : (∑ r : Fin m, c r * hInnerRe ψ (A r ψ)) ^ 2 ≤
+      (∑ r : Fin m, (c r) ^ 2) * (∑ r : Fin m, (hInnerRe ψ (A r ψ)) ^ 2) :=
+    Finset.sum_mul_sq_le_sq_mul_sq Finset.univ c (fun r => hInnerRe ψ (A r ψ))
+  have hprod : (∑ r : Fin m, (c r) ^ 2) * (∑ r : Fin m, (hInnerRe ψ (A r ψ)) ^ 2) ≤
+      (Real.sqrt (∑ r : Fin m, (c r) ^ 2) * hNormSq ψ) ^ 2 := by
+    have hc_nonneg : 0 ≤ ∑ r : Fin m, (c r) ^ 2 :=
+      Finset.sum_nonneg (fun r _ => sq_nonneg (c r))
+    rw [mul_pow, Real.sq_sqrt hc_nonneg]
+    exact mul_le_mul_of_nonneg_left hquad hc_nonneg
+  have hsq_le : (∑ r : Fin m, c r * hInnerRe ψ (A r ψ)) ^ 2 ≤
+      (Real.sqrt (∑ r : Fin m, (c r) ^ 2) * hNormSq ψ) ^ 2 := le_trans hcs hprod
+  have hrhs_nonneg : 0 ≤ Real.sqrt (∑ r : Fin m, (c r) ^ 2) * hNormSq ψ :=
+    mul_nonneg (Real.sqrt_nonneg _) (hNormSq_nonneg ψ)
+  exact abs_le_of_sq_le_sq' hsq_le hrhs_nonneg |>.2 |> fun h => by
+    have ⟨hl, hu⟩ := abs_le_of_sq_le_sq' hsq_le hrhs_nonneg
+    exact abs_le.mpr ⟨hl, hu⟩
+
 end DoubleSlitPhase
