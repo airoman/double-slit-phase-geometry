@@ -37,14 +37,14 @@ Where `dipolar-singularity-resolution` eliminates flat-space affine divergences 
 
 ![Figure 1: Englert Complementarity, Quantum Eraser No-Signaling, and Bell–CHSH Violation](figures/fig1_double_slit_chsh_and_eraser.svg)
 
-### Dynamical Visualization 1: Live Phase Decoherence Sweep ($`\gamma: 1 \to 0`$)
-*Top strip: simulated detector screen fringes. Cyan: quantum intensity $`I_{\text{dec}}(\gamma)`$; crimson dashed: classical particle sum $`A_1^2 + A_2^2`$.*
+### Dynamical Visualization 1: Live Phase Decoherence Sweep, Englert Duality & Sharp $`N`$-Slit Coherence Floor
+*Left: simulated 2D detector screen fringes + quantum intensity $`I_{\text{dec}}(\gamma)`$ (cyan) vs. classical sum (red dashed). Right: Englert circle $`V^2 + D^2 \le 1`$ and Module 9's sharp unerasable coherence floor $`\mathcal{D}_N^2 + \mathcal{V}_N^2 \ge \frac{N-d}{d(N-1)}`$.*
 <p align="center">
   <img src="figures/animations/01_double_slit_decoherence_sweep.gif" alt="Double-Slit Decoherence Sweep Animation" width="100%" />
 </p>
 
-### Dynamical Visualization 2: Quantum Eraser Channel Split ($`I_+ + I_- = \text{const}`$)
-*Cyan curve: post-selected bright channel $`I_+(\Delta\phi)`$. Crimson curve: orthogonal dark channel $`I_-(\Delta\phi)`$. Dashed white line: exact flat classical sum $`I_+ + I_-`$ certifying no-signaling.*
+### Dynamical Visualization 2: Quantum Eraser $`U(d)`$ Marginal No-Signaling & Bell–CHSH Tsirelson Violation
+*Left: post-selected orthogonal channels $`I_+(\Delta\phi)`$ (cyan) and $`I_-(\Delta\phi)`$ (red) vs. exact flat sum $`I_+ + I_-`$ (`U(d)` marginal no-signaling). Right: commuting LHV bound $`\le 2`$ vs. non-commuting Hilbert Tsirelson peak $`2\sqrt{2} \approx 2.8284`$.*
 <p align="center">
   <img src="figures/animations/02_quantum_eraser_and_chsh.gif" alt="Quantum Eraser Split Animation" width="100%" />
 </p>

@@ -142,4 +142,5 @@ def generate_animation():
 
 if __name__ == "__main__":
     generate_svg()
-    generate_animation()
+    from generate_animations import render_animation, draw_anim_02
+    render_animation("02_quantum_eraser_and_chsh", draw_anim_02, n_frames=96)
