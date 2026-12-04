@@ -33,15 +33,21 @@ I_\pm(\Delta\phi) = \tfrac{1}{2}\bigl(A_1^2 + A_2^2 \pm 2A_1 A_2 \cos\Delta\phi\
 restores 100\% visibility ($I_+(\pi)=0$, $I_-(0)=0$ when $A_1=A_2$) while their sum $I_+ + I_- = A_1^2 + A_2^2$ is identically phase-independent (exact no-signaling). For local bounded hidden variables $a, a', b, b' \in [-1, 1]$, we prove $|ab + ab' + a'b - a'b'| \le 2$, whereas the optimal quantum phase correlation achieves the Tsirelson value $S_Q = 2\sqrt{2} > 2$ ($S_Q^2 = 8 > 4$).
 
 \section{Formal Verification and Series Continuity}
-All 9 modules in \texttt{DoubleSlitPhase/} compile under Lean 4 v4.36.0 + Mathlib4 (\texttt{6,588} Lake jobs, \texttt{0 sorry}, strictly \texttt{[propext, Classical.choice, Quot.sound]}), accompanied by a zero-dependency Python numerical verifier (\texttt{scripts/verify\_double\_slit\_phase.py}). In plain terms, Lean~4 certifies as a deductive rule system all finite-dimensional algebraic, geometric, and Hilbert-space operator identities of two-path superposition, Englert complementarity, $\mathbb{C}^2 \otimes \mathbb{C}^d$ reduced density-matrix purity $\mathrm{Tr}(\rho_A^2) = \frac{1}{2}(1+D^2+V^2)$, arbitrary-dimension $\mathbb{C}^m \otimes \mathbb{C}^d$ $U(d)$ no-signaling, and Tsirelson's universal $2\sqrt{2}$ operator bound on $\mathbb{C}^n$; infinite-dimensional relativistic QFT and physical detector loophole hardware lie outside formal scope. This work connects the regularized Cauchy--Tikhonov scattering foundation of \texttt{dipolar-singularities-and-regularization} with finite-dimensional complex Hilbert-space interference and Clifford Torus $\mathbb{T}^2 \subset S^3$ geometry.
+All 9 modules in \texttt{DoubleSlitPhase/} compile under Lean 4 v4.36.0 + Mathlib4 (\texttt{6,588} Lake jobs, \texttt{0 sorry}, strictly \texttt{[propext, Classical.choice, Quot.sound]}), accompanied by a zero-dependency Python numerical verifier (\texttt{scripts/verify\_double\_slit\_phase.py}). In plain terms, Lean~4 certifies as a deductive rule system all finite-dimensional algebraic, geometric, and Hilbert-space operator identities of two-path superposition, Englert complementarity~\cite{englert1996}, universal $N$-slit D\"urr duality~\cite{durr2001} with sharp rank-$d$ Schmidt deficit $(d-1)/d$, arbitrary-dimension $\mathbb{C}^m \otimes \mathbb{C}^d$ $U(d)$ no-signaling, Tsirelson's universal $2\sqrt{2}$ operator bound~\cite{chsh1969,tsirelson1980} on $\mathbb{C}^n$, and Clifford--Wehner anticommuting hypersphere bounds~\cite{wehner2008}; infinite-dimensional relativistic QFT and physical detector loophole hardware lie outside formal scope. This work connects the regularized Cauchy--Tikhonov scattering foundation of \texttt{dipolar-singularities-and-regularization} with finite-dimensional complex Hilbert-space interference and Clifford Torus $\mathbb{T}^2 \subset S^3$ geometry.
 
 \begin{thebibliography}{9}
 \bibitem{ramirez2026riemann}
 M.~M.~Ram\'irez Tamayo, \emph{Riemann Dipolar Geometry: Stereographic North-Pole Compactification on $S^3$ and Clifford Torus Phase Dynamics}, Zenodo DOI: \href{https://doi.org/10.5281/zenodo.24556170}{10.5281/zenodo.24556170} (2026).
 \bibitem{englert1996}
 B.-G.~Englert, \emph{Fringe Visibility and Which-Way Information: An Inequality}, Phys.\ Rev.\ Lett.\ \textbf{77}, 2154 (1996).
+\bibitem{durr2001}
+S.~D\"urr, \emph{Quantitative wave-particle duality in multibeam interferometers}, Phys.\ Rev.\ A \textbf{64}, 042113 (2001).
 \bibitem{chsh1969}
 J.~F.~Clauser, M.~A.~Horne, A.~Shimony, and R.~A.~Holt, \emph{Proposed Experiment to Test Local Hidden-Variable Theories}, Phys.\ Rev.\ Lett.\ \textbf{23}, 880 (1969).
+\bibitem{tsirelson1980}
+B.~S.~Tsirelson, \emph{Quantum generalizations of Bell's inequality}, Lett.\ Math.\ Phys.\ \textbf{4}, 93--100 (1980).
+\bibitem{wehner2008}
+S.~Wehner and A.~Winter, \emph{Higher entropic uncertainty relations for anti-commuting observables}, J.\ Math.\ Phys.\ \textbf{49}, 062105 (2008).
 \end{thebibliography}
 
 \end{document}

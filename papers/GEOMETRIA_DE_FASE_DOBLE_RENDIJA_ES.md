@@ -62,5 +62,7 @@ El script puro en Python `scripts/verify_double_slit_phase.py` corrobora numéri
 5. **Tsirelson, B. S.** (1980). "Quantum generalizations of Bell's inequality." *Lett. Math. Phys.*, 4, 93–100.
 6. **Greenberger, D. M. y Yasin, A.** (1988). "Simultaneous wave and particle knowledge in a neutron interferometer." *Phys. Lett. A*, 128, 391–394.
 7. **Englert, B.-G.** (1996). "Fringe Visibility and Which-Way Information: An Inequality." *Phys. Rev. Lett.*, 77, 2154–2157.
-8. **Ramírez Tamayo, M. M.** (2026). *Riemann Dipolar Geometry: Stereographic North-Pole Compactification on $`S^3`$ and Clifford Torus Phase Dynamics*. Zenodo, DOI: [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170).
-9. **Ramírez Tamayo, M. M.** (2026). *Regularización Dipolar de Indefiniciones y Singularidades Clásicas* (`dipolar-singularity-resolution`, 16 módulos Lean 4).
+8. **Dürr, S.** (2001). "Quantitative wave-particle duality in multibeam interferometers." *Phys. Rev. A*, 64(4), 042113.
+9. **Wehner, S. y Winter, A.** (2008). "Higher entropic uncertainty relations for anti-commuting observables." *J. Math. Phys.*, 49, 062105.
+10. **Ramírez Tamayo, M. M.** (2026). *Riemann Dipolar Geometry: Stereographic North-Pole Compactification on $`S^3`$ and Clifford Torus Phase Dynamics*. Zenodo, DOI: [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170).
+11. **Ramírez Tamayo, M. M.** (2026). *Regularización Dipolar de Indefiniciones y Singularidades Clásicas* (`dipolar-singularity-resolution`, 16 módulos Lean 4).
