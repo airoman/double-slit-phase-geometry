@@ -9,7 +9,7 @@
 
 **Date:** November 27, 2026  
 **Formal Verification:** Lean 4 v4.36.0 + Mathlib4 (`9` unconditional modules, `6,588` Lake jobs passed, `0 sorry`, standard axioms `[propext, Classical.choice, Quot.sound]`)  
-**Series:** Dipolar Geometry
+**Series:** Dipolar Geometry *(Standalone Finite-Dimensional Hilbert-Space & Phase Formalization Appendix — independent of the 3D/6DoF kinematics & GPU compute track)*
 
 > [!NOTE]
 > **Formal Scope (Scalar Envelopes vs. Complex Hilbert-Space Operator Theorems):**
