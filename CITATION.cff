@@ -28,8 +28,10 @@ abstract: >-
   strictly [propext, Classical.choice, Quot.sound]) of finite-dimensional quantum interference
   on T^2 ⊂ S^3 and C^N ⊗ C^d Hilbert spaces, certifying Born superposition, Englert wave–particle
   duality, universal N-slit Durr complementarity (D_N^2 + V_N^2 <= 1) with exact 2x2 Schmidt-minor
-  entanglement deficit and iff separability saturation, arbitrary-dimension C^m ⊗ C^d U(d) marginal
-  no-signaling, Tsirelson's 2*sqrt(2) bound on C^n, and Clifford-Wehner arbitrary-m anticommuting
+  entanglement deficit, iff separability saturation, sharp rank-d deficit ceiling (<= (d-1)/d),
+  and unerasable coherence floor (D_N^2 + V_N^2 >= (N-d)/(d*(N-1))) attained by an explicit
+  maximally entangled witness, arbitrary-dimension C^m ⊗ C^d U(d) marginal no-signaling,
+  Tsirelson's 2*sqrt(2) bound on C^n, and Clifford-Wehner arbitrary-m anticommuting
   observable hypersphere bounds (sum <A_r>^2 <= ||psi||^4).
 references:
   - type: software

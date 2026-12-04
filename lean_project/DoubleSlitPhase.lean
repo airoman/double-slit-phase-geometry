@@ -84,3 +84,11 @@ info: 'DoubleSlitPhase.clifford_wehner_anticommuting_hypersphere_bound' depends 
 -/
 #guard_msgs in
 #print axioms DoubleSlitPhase.clifford_wehner_anticommuting_hypersphere_bound
+
+/--
+info: 'DoubleSlitPhase.schmidtMinorDeficit_sharp_rank_bound_and_unerasable_coherence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms DoubleSlitPhase.schmidtMinorDeficit_sharp_rank_bound_and_unerasable_coherence

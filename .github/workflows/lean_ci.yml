@@ -63,6 +63,7 @@ jobs:
           #print axioms DoubleSlitPhase.twoSlit_reduced_purity_decomposition
           #print axioms DoubleSlitPhase.nSlit_schmidt_deficit_and_durr_duality_iff
           #print axioms DoubleSlitPhase.clifford_wehner_anticommuting_hypersphere_bound
+          #print axioms DoubleSlitPhase.schmidtMinorDeficit_sharp_rank_bound_and_unerasable_coherence
           """
           open("/tmp/ci_axiom_audit.lean", "w").write(audit_src)
           out = subprocess.check_output(

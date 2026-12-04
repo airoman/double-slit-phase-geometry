@@ -923,4 +923,198 @@ theorem clifford_wehner_anticommuting_hypersphere_bound {m n : ℕ}
     have ⟨hl, hu⟩ := abs_le_of_sq_le_sq' hsq_le hrhs_nonneg
     exact abs_le.mpr ⟨hl, hu⟩
 
+/-! ### Exact Optimal Rank-`d` Deficit Ceiling `(d-1)/d` & Unerasable `N`-Slit Coherence Floor `(N-d)/(d(N-1))` -/
+
+/-- Reduced density matrix entry `(ρ_B)_{k, j} = ∑_{a : Fin N} conj(Ψ(a, k)) * Ψ(a, j)` of the `d`-dimensional detector `B`. -/
+def reducedDensityB {N d : ℕ} (Ψ : Fin N → Fin d → ℂ) (k j : Fin d) : ℂ :=
+  ∑ a : Fin N, star (Ψ a k) * Ψ a j
+
+/-- Marginal detector probability `q_k = ∑_{a : Fin N} |Ψ(a, k)|²`. -/
+def ancillaProb {N d : ℕ} (Ψ : Fin N → Fin d → ℂ) (k : Fin d) : ℝ :=
+  ∑ a : Fin N, cNormSq (Ψ a k)
+
+/-- Explicit normalized rank-`d` maximally entangled witness `Ψ*(a, k) = δ_{a.val, k.val} / √d` in `ℂ^N_A ⊗ ℂ^d_B`. -/
+noncomputable def maxEntangledRankWitness (N d : ℕ) : Fin N → Fin d → ℂ :=
+  fun a k => if a.val = k.val then ((1 / Real.sqrt (d : ℝ) : ℝ) : ℂ) else 0
+
+private theorem schmidt_purity_symmetry {N d : ℕ} (Ψ : Fin N → Fin d → ℂ) :
+    reducedPurityA Ψ = ∑ k : Fin d, ∑ j : Fin d, cNormSq (reducedDensityB Ψ k j) := by
+  unfold reducedPurityA reducedDensityA reducedDensityB
+  simp_rw [cNormSq_eq_mul_conj_re, star_sum, Finset.sum_mul]
+  simp_rw [Finset.mul_sum]
+  simp_rw [Complex.re_sum]
+  have hptA : ∀ (a a' : Fin N) (k j : Fin d),
+      (Ψ a k * star (Ψ a' k) * star (Ψ a j * star (Ψ a' j))).re =
+      ((star (Ψ a k) * Ψ a j) * star (star (Ψ a' k) * Ψ a' j)).re := by
+    intro a a' k j
+    simp [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im]
+    ring
+  simp_rw [hptA]
+  calc
+    (∑ a : Fin N, ∑ a' : Fin N, ∑ k : Fin d, ∑ j : Fin d,
+        ((star (Ψ a k) * Ψ a j) * star (star (Ψ a' k) * Ψ a' j)).re)
+      = ∑ a : Fin N, ∑ k : Fin d, ∑ a' : Fin N, ∑ j : Fin d,
+          ((star (Ψ a k) * Ψ a j) * star (star (Ψ a' k) * Ψ a' j)).re := by
+        congr 1; ext a; rw [Finset.sum_comm]
+    _ = ∑ a : Fin N, ∑ k : Fin d, ∑ j : Fin d, ∑ a' : Fin N,
+          ((star (Ψ a k) * Ψ a j) * star (star (Ψ a' k) * Ψ a' j)).re := by
+        congr 1; ext a; congr 1; ext k; rw [Finset.sum_comm]
+    _ = ∑ k : Fin d, ∑ a : Fin N, ∑ j : Fin d, ∑ a' : Fin N,
+          ((star (Ψ a k) * Ψ a j) * star (star (Ψ a' k) * Ψ a' j)).re := by
+        rw [Finset.sum_comm]
+    _ = ∑ k : Fin d, ∑ j : Fin d, ∑ a : Fin N, ∑ a' : Fin N,
+          ((star (Ψ a k) * Ψ a j) * star (star (Ψ a' k) * Ψ a' j)).re := by
+        congr 1; ext k; rw [Finset.sum_comm]
+
+/-- 9. **Exact Optimal Rank-`d` Entanglement Deficit `(d - 1) / d` & Unerasable `N`-Slit Coherence Floor (`∀ N d : ℕ`):**
+    Whenever an `N`-slit interferometer (`2 ≤ N`) interacts with a `d`-dimensional detector/environment
+    with `1 ≤ d ≤ N`:
+    1. **Sharp Universal Entanglement Deficit Ceiling:** Every normalized state `Ψ ∈ ℂ^N_A ⊗ ℂ^d_B` obeys
+       `schmidtMinorDeficit Ψ ≤ (d - 1) / d` (strictly `< (N - 1)/N` whenever `d < N`).
+    2. **Unerasable Quantum Coherence / Duality Floor (`(N - d) / (d(N - 1))`):**
+       `durrPredictabilitySq Ψ + durrCoherenceSq Ψ ≥ (N - d) / (d * (N - 1))` (in particular, if all `N`
+       slits are equally illuminated so `durrPredictabilitySq Ψ = 0`, no `d < N` detector can erase fringe
+       coherence below `durrCoherenceSq Ψ ≥ (N - d) / (d * (N - 1)) > 0`!).
+    3. **Exact Attainment (`maxEntangledRankWitness`):** The normalized state `Ψ* = maxEntangledRankWitness N d`
+       attains BOTH constants with exact equality:
+       `schmidtMinorDeficit Ψ* = (d - 1) / d` and
+       `durrPredictabilitySq Ψ* + durrCoherenceSq Ψ* = (N - d) / (d * (N - 1))`! -/
+theorem schmidtMinorDeficit_sharp_rank_bound_and_unerasable_coherence
+    {N d : ℕ} (hd : 1 ≤ d) (hdN : d ≤ N) (hN : 2 ≤ N) :
+    (∀ Ψ : Fin N → Fin d → ℂ, (∑ a : Fin N, slitProb Ψ a) = 1 →
+      schmidtMinorDeficit Ψ ≤ ((d : ℝ) - 1) / (d : ℝ) ∧
+      ((N : ℝ) - (d : ℝ)) / ((d : ℝ) * ((N : ℝ) - 1)) ≤
+        durrPredictabilitySq Ψ + durrCoherenceSq Ψ) ∧
+    (let ΨStar := maxEntangledRankWitness N d;
+      (∑ a : Fin N, slitProb ΨStar a) = 1 ∧
+      schmidtMinorDeficit ΨStar = ((d : ℝ) - 1) / (d : ℝ) ∧
+      durrPredictabilitySq ΨStar + durrCoherenceSq ΨStar =
+        ((N : ℝ) - (d : ℝ)) / ((d : ℝ) * ((N : ℝ) - 1))) := by
+  have hd_real : (1 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hd_pos : (0 : ℝ) < (d : ℝ) := by linarith
+  have hd_ne : (d : ℝ) ≠ 0 := ne_of_gt hd_pos
+  have hN_real : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+  have hNm1_pos : (0 : ℝ) < (N : ℝ) - 1 := by linarith
+  have hNm1_ne : (N : ℝ) - 1 ≠ 0 := ne_of_gt hNm1_pos
+  -- Part 1: Universal sharp bounds for every normalized Ψ
+  have huniv : ∀ Ψ : Fin N → Fin d → ℂ, (∑ a : Fin N, slitProb Ψ a) = 1 →
+      schmidtMinorDeficit Ψ ≤ ((d : ℝ) - 1) / (d : ℝ) ∧
+      ((N : ℝ) - (d : ℝ)) / ((d : ℝ) * ((N : ℝ) - 1)) ≤
+        durrPredictabilitySq Ψ + durrCoherenceSq Ψ := by
+    intro Ψ hnorm
+    have hanc_sum : (∑ k : Fin d, ancillaProb Ψ k) = 1 := by
+      unfold ancillaProb
+      rw [Finset.sum_comm]
+      exact hnorm
+    have hdiagB : ∀ k : Fin d, cNormSq (reducedDensityB Ψ k k) = (ancillaProb Ψ k) ^ 2 := by
+      intro k
+      have him : (reducedDensityB Ψ k k).im = 0 := by
+        unfold reducedDensityB
+        rw [Complex.im_sum]
+        apply Finset.sum_eq_zero; intro a _
+        simp [Complex.mul_im, Complex.conj_re, Complex.conj_im]; ring
+      have hre : (reducedDensityB Ψ k k).re = ancillaProb Ψ k := by
+        unfold reducedDensityB ancillaProb cNormSq
+        rw [Complex.re_sum]
+        congr 1; ext a
+        simp [Complex.mul_re, Complex.conj_re, Complex.conj_im, sq]
+      unfold cNormSq; rw [him, hre]; ring
+    have hpur_ge_diag : (∑ k : Fin d, (ancillaProb Ψ k) ^ 2) ≤ reducedPurityA Ψ := by
+      rw [schmidt_purity_symmetry Ψ]
+      apply Finset.sum_le_sum
+      intro k _
+      have hsplit : (ancillaProb Ψ k) ^ 2 ≤ ∑ j : Fin d, cNormSq (reducedDensityB Ψ k j) := by
+        rw [← hdiagB k]
+        exact Finset.single_le_sum (fun j _ => cNormSq_nonneg _) (Finset.mem_univ k)
+      exact hsplit
+    have hcs : (1 : ℝ) ≤ (d : ℝ) * ∑ k : Fin d, (ancillaProb Ψ k) ^ 2 := by
+      have h1 : (1 : ℝ) = (∑ k : Fin d, (1 : ℝ) * ancillaProb Ψ k) ^ 2 := by
+        simp [hanc_sum]
+      rw [h1]
+      have h2 := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ : Fin d => (1 : ℝ)) (ancillaProb Ψ)
+      simpa [Finset.sum_const, Finset.card_univ, Fintype.card_fin] using h2
+    have hpur_floor : 1 / (d : ℝ) ≤ reducedPurityA Ψ := by
+      rw [div_le_iff₀ hd_pos]
+      have hmul : (d : ℝ) * ∑ k : Fin d, (ancillaProb Ψ k) ^ 2 ≤ (d : ℝ) * reducedPurityA Ψ :=
+        mul_le_mul_of_nonneg_left hpur_ge_diag (le_of_lt hd_pos)
+      linarith
+    have ⟨hdef_eq, hdurr_eq, _, _⟩ := nSlit_schmidt_deficit_and_durr_duality_iff hN Ψ hnorm
+    refine ⟨?_, ?_⟩
+    · have h1 : schmidtMinorDeficit Ψ ≤ 1 - 1 / (d : ℝ) := by linarith [hdef_eq, hpur_floor]
+      have h2 : 1 - 1 / (d : ℝ) = ((d : ℝ) - 1) / (d : ℝ) := by field_simp [hd_ne]
+      linarith
+    · rw [hdurr_eq, div_le_div_iff₀ (mul_pos hd_pos hNm1_pos) hNm1_pos]
+      have hN_pos : (0 : ℝ) < (N : ℝ) := by linarith
+      have hmulN : (N : ℝ) * (1 / (d : ℝ)) ≤ (N : ℝ) * reducedPurityA Ψ :=
+        mul_le_mul_of_nonneg_left hpur_floor (le_of_lt hN_pos)
+      have hmul_d : (N : ℝ) - (d : ℝ) ≤ ((N : ℝ) * reducedPurityA Ψ - 1) * (d : ℝ) := by
+        have hstep : (N : ℝ) = ((N : ℝ) * (1 / (d : ℝ))) * (d : ℝ) := by field_simp [hd_ne]
+        nlinarith
+      nlinarith
+  refine ⟨huniv, ?_⟩
+  -- Part 2: Exact attainment by `ΨStar = maxEntangledRankWitness N d`
+  intro ΨStar
+  have hsq_inv_d : cNormSq (((1 / Real.sqrt (d : ℝ) : ℝ) : ℂ)) = 1 / (d : ℝ) := by
+    rw [show (((1 / Real.sqrt (d : ℝ) : ℝ) : ℂ)) = ((1 / Real.sqrt (d : ℝ) : ℝ) : ℂ) * 1 by ring,
+      cNormSq_smul_real]
+    have hc1 : cNormSq 1 = 1 := by unfold cNormSq; simp
+    rw [hc1, mul_one, div_pow, one_pow, Real.sq_sqrt (le_of_lt hd_pos)]
+  have hanc_star : ∀ k : Fin d, ancillaProb ΨStar k = 1 / (d : ℝ) := by
+    intro k
+    let embk : Fin N := ⟨k.val, lt_of_lt_of_le k.isLt hdN⟩
+    unfold ancillaProb
+    have hpt : ∀ a : Fin N, cNormSq (ΨStar a k) = if a = embk then 1 / (d : ℝ) else 0 := by
+      intro a
+      dsimp [ΨStar, maxEntangledRankWitness]
+      have heq_iff : (a.val = k.val) ↔ (a = embk) :=
+        ⟨fun h => Fin.ext h, fun h => by subst h; rfl⟩
+      by_cases ha : a = embk
+      · subst ha
+        simp only [embk, ↓reduceIte]
+        exact hsq_inv_d
+      · have hne : a.val ≠ k.val := fun h => ha (heq_iff.mp h)
+        simp [hne, ha, cNormSq]
+    simp_rw [hpt]
+    simp
+  have hnorm_star : (∑ a : Fin N, slitProb ΨStar a) = 1 := by
+    have hcomm : (∑ a : Fin N, slitProb ΨStar a) = ∑ k : Fin d, ancillaProb ΨStar k := by
+      unfold slitProb ancillaProb
+      rw [Finset.sum_comm]
+    rw [hcomm]
+    simp_rw [hanc_star]
+    simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin, hd_ne]
+  have hB_star : ∀ k j : Fin d,
+      cNormSq (reducedDensityB ΨStar k j) = if j = k then (1 / (d : ℝ)) ^ 2 else 0 := by
+    intro k j
+    let embk : Fin N := ⟨k.val, lt_of_lt_of_le k.isLt hdN⟩
+    by_cases hjk : j = k
+    · subst hjk
+      have him : (reducedDensityB ΨStar j j).im = 0 := by
+        unfold reducedDensityB; rw [Complex.im_sum]
+        apply Finset.sum_eq_zero; intro a _
+        simp [Complex.mul_im, Complex.conj_re, Complex.conj_im]; ring
+      have hre : (reducedDensityB ΨStar j j).re = ancillaProb ΨStar j := by
+        unfold reducedDensityB ancillaProb cNormSq; rw [Complex.re_sum]
+        congr 1; ext a
+        simp [Complex.mul_re, Complex.conj_re, Complex.conj_im, sq]
+      unfold cNormSq; rw [him, hre, hanc_star j]; simp [sq]
+    · have hzero : reducedDensityB ΨStar k j = 0 := by
+        unfold reducedDensityB
+        apply Finset.sum_eq_zero; intro a _
+        dsimp [ΨStar, maxEntangledRankWitness]
+        by_cases hak : a.val = k.val
+        · have hk_ne_j : k.val ≠ j.val := fun h => hjk (Fin.ext h.symm)
+          simp [hak, hk_ne_j]
+        · simp [hak]
+      simp [hjk, hzero, cNormSq]
+  have hpur_star : reducedPurityA ΨStar = 1 / (d : ℝ) := by
+    rw [schmidt_purity_symmetry ΨStar]
+    simp_rw [hB_star]
+    simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+    field_simp [hd_ne]
+  have ⟨hdef_eq, hdurr_eq, _, _⟩ := nSlit_schmidt_deficit_and_durr_duality_iff hN ΨStar hnorm_star
+  refine ⟨hnorm_star, ?_, ?_⟩
+  · rw [← hdef_eq, hpur_star]; field_simp [hd_ne]
+  · rw [hdurr_eq, hpur_star]; field_simp [hd_ne, hNm1_ne]
+
 end DoubleSlitPhase
