@@ -60,3 +60,15 @@ Tsirelson bound, Pauli `ℂ² ⊗ ℂ²` saturation, and `U(2)` marginal no-sign
 /-- info: 'DoubleSlitPhase.bipartite_unitary_marginal_no_signaling' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms DoubleSlitPhase.bipartite_unitary_marginal_no_signaling
+
+/--
+info: 'DoubleSlitPhase.general_bipartite_unitary_marginal_no_signaling' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms DoubleSlitPhase.general_bipartite_unitary_marginal_no_signaling
+
+/-- info: 'DoubleSlitPhase.twoSlit_reduced_purity_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms DoubleSlitPhase.twoSlit_reduced_purity_decomposition

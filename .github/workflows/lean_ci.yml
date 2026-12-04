@@ -59,6 +59,8 @@ jobs:
           #print axioms DoubleSlitPhase.hilbert_tsirelson_operator_bound
           #print axioms DoubleSlitPhase.bell_phiPlus_saturates_tsirelson
           #print axioms DoubleSlitPhase.bipartite_unitary_marginal_no_signaling
+          #print axioms DoubleSlitPhase.general_bipartite_unitary_marginal_no_signaling
+          #print axioms DoubleSlitPhase.twoSlit_reduced_purity_decomposition
           """
           open("/tmp/ci_axiom_audit.lean", "w").write(audit_src)
           out = subprocess.check_output(

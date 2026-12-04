@@ -436,4 +436,110 @@ theorem bipartite_unitary_marginal_no_signaling
         rw [hr0, hr1, horth_re, horth_im]
     _ = (Ψ a 0).re ^ 2 + (Ψ a 0).im ^ 2 + ((Ψ a 1).re ^ 2 + (Ψ a 1).im ^ 2) := by ring
 
+/-! ### General Arbitrary-Dimension `ℂ^m ⊗ ℂ^d` Unitary No-Signaling & Reduced Purity Law -/
+
+/-- A `d × d` complex matrix `U : Fin d → Fin d → ℂ` satisfies `U U† = I_d`
+    (its rows form an orthonormal system, equivalent to column completeness `∑_b U_{kb} conj(U_{jb}) = δ_{kj}`). -/
+def IsUnitaryDim {d : ℕ} (U : Fin d → Fin d → ℂ) : Prop :=
+  ∀ k j : Fin d, (∑ b : Fin d, U k b * star (U j b)) = if k = j then (1 : ℂ) else 0
+
+/-- Joint outcome probability `P(a, b | U) = |∑_{k : Fin d} conj(U_{k,b}) Ψ_{a,k}|²` in `ℂ^m ⊗ ℂ^d`. -/
+def generalBipartiteProb {m d : ℕ} (Ψ : Fin m → Fin d → ℂ) (U : Fin d → Fin d → ℂ)
+    (a : Fin m) (b : Fin d) : ℝ :=
+  cNormSq (∑ k : Fin d, star (U k b) * Ψ a k)
+
+private theorem cNormSq_eq_mul_conj_re (z : ℂ) :
+    cNormSq z = (z * star z).re := by
+  unfold cNormSq
+  simp [Complex.mul_re, Complex.conj_re, Complex.conj_im, sq]
+
+/-- 5. **Arbitrary-Dimension `ℂ^m ⊗ ℂ^d` Unitary Marginal No-Signaling Theorem (`∀ m d : ℕ`):**
+    Upgrades `2 × 2` no-signaling to ANY finite-dimensional bipartite Hilbert space `ℂ^m_A ⊗ ℂ^d_B`:
+    for ANY pure state `Ψ : Fin m → Fin d → ℂ` and ANY `d × d` unitary basis `U ∈ U(d)` applied
+    remotely to the `d`-dimensional ancilla/environment `B`, summing over all `d` ancilla outcomes
+    recovers `∑_{k : Fin d} |Ψ(a, k)|² = (ρ_A)_{aa}`, strictly independent of `U`! -/
+theorem general_bipartite_unitary_marginal_no_signaling {m d : ℕ}
+    (Ψ : Fin m → Fin d → ℂ) {U : Fin d → Fin d → ℂ} (hU : IsUnitaryDim U) (a : Fin m) :
+    (∑ b : Fin d, generalBipartiteProb Ψ U a b) = ∑ k : Fin d, cNormSq (Ψ a k) := by
+  unfold generalBipartiteProb
+  simp_rw [cNormSq_eq_mul_conj_re]
+  rw [← Complex.re_sum, ← Complex.re_sum]
+  congr 1
+  have hexpand : ∀ b : Fin d,
+      (∑ k : Fin d, star (U k b) * Ψ a k) * star (∑ j : Fin d, star (U j b) * Ψ a j) =
+      ∑ k : Fin d, ∑ j : Fin d, (Ψ a k * star (Ψ a j)) * (U j b * star (U k b)) := by
+    intro b
+    rw [star_sum, Finset.sum_mul]
+    congr 1
+    ext k
+    rw [Finset.mul_sum]
+    congr 1
+    ext j
+    simp [mul_left_comm, mul_comm]
+  simp_rw [hexpand]
+  rw [Finset.sum_comm]
+  congr 1
+  ext k
+  rw [Finset.sum_comm]
+  have hinner : ∀ j : Fin d,
+      (∑ x : Fin d, Ψ a k * star (Ψ a j) * (U j x * star (U k x))) =
+      (Ψ a k * star (Ψ a j)) * (∑ x : Fin d, U j x * star (U k x)) := by
+    intro j
+    rw [Finset.mul_sum]
+  have hU' : ∀ j : Fin d,
+      (∑ x : Fin d, U j x * star (U k x)) = if j = k then (1 : ℂ) else 0 :=
+    fun j => hU j k
+  simp_rw [hinner, hU']
+  simp [mul_ite]
+
+/-- Reduced density matrix entry `(ρ_A)_{a, a'} = ∑_{k : Fin d} Ψ(a, k) conj(Ψ(a', k))` on `ℂ^m`
+    after tracing out an arbitrary `d`-dimensional environment `ℂ^d`. -/
+def reducedDensityA {m d : ℕ} (Ψ : Fin m → Fin d → ℂ) (a a' : Fin m) : ℂ :=
+  ∑ k : Fin d, Ψ a k * star (Ψ a' k)
+
+/-- Hilbert–Schmidt purity `Tr(ρ_A²) = ∑_{a, a' : Fin m} |(ρ_A)_{a, a'}|²` of subsystem `A`. -/
+def reducedPurityA {m d : ℕ} (Ψ : Fin m → Fin d → ℂ) : ℝ :=
+  ∑ a : Fin m, ∑ a' : Fin m, cNormSq (reducedDensityA Ψ a a')
+
+/-- 6. **Two-Slit Bipartite Purity–Distinguishability–Coherence Law (`ℂ²_A ⊗ ℂ^d_B`):**
+    For a two-path signal `ℂ²_A` coupled to an arbitrary `d`-dimensional detector environment `ℂ^d_B`
+    with normalized joint state `p₀ + p₁ = 1` (`p_a = (ρ_A)_{aa}`):
+    `Tr(ρ_A²) = 1/2 + 1/2 * ((p₀ - p₁)² + 4 * |(ρ_A)_{0,1}|²)`,
+    proving directly in `ℂ² ⊗ ℂ^d` that total state purity `Tr(ρ_A²)` splits into path distinguishability
+    `D² = (p₀ - p₁)²` plus off-diagonal quantum fringe coherence `V² = 4 |(ρ_A)_{0,1}|²`! -/
+theorem twoSlit_reduced_purity_decomposition {d : ℕ}
+    (Ψ : Fin 2 → Fin d → ℂ)
+    (hnorm : (reducedDensityA Ψ 0 0).re + (reducedDensityA Ψ 1 1).re = 1) :
+    reducedPurityA Ψ =
+      (1 / 2 : ℝ) + (1 / 2 : ℝ) *
+        (((reducedDensityA Ψ 0 0).re - (reducedDensityA Ψ 1 1).re) ^ 2 +
+          4 * cNormSq (reducedDensityA Ψ 0 1)) := by
+  have hdiag_im : ∀ a : Fin 2, (reducedDensityA Ψ a a).im = 0 := by
+    intro a
+    unfold reducedDensityA
+    rw [Complex.im_sum]
+    apply Finset.sum_eq_zero
+    intro k _
+    simp [Complex.mul_im, Complex.conj_re, Complex.conj_im]
+    ring
+  have hher : reducedDensityA Ψ 1 0 = star (reducedDensityA Ψ 0 1) := by
+    unfold reducedDensityA
+    rw [star_sum]
+    congr 1
+    ext k
+    simp [mul_comm]
+  have hnorm_conj : cNormSq (star (reducedDensityA Ψ 0 1)) = cNormSq (reducedDensityA Ψ 0 1) := by
+    unfold cNormSq
+    simp [Complex.conj_re, Complex.conj_im]
+  unfold reducedPurityA
+  rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two, hher, hnorm_conj]
+  have hc0 : cNormSq (reducedDensityA Ψ 0 0) = (reducedDensityA Ψ 0 0).re ^ 2 := by
+    unfold cNormSq; rw [hdiag_im 0]; ring
+  have hc1 : cNormSq (reducedDensityA Ψ 1 1) = (reducedDensityA Ψ 1 1).re ^ 2 := by
+    unfold cNormSq; rw [hdiag_im 1]; ring
+  rw [hc0, hc1]
+  have hp1 : (reducedDensityA Ψ 1 1).re = 1 - (reducedDensityA Ψ 0 0).re := by linarith
+  rw [hp1]
+  ring
+
 end DoubleSlitPhase

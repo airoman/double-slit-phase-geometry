@@ -39,7 +39,7 @@ Nacido del modelo computacional sobre $`S^3`$ y el Toro de Clifford ($`\mathbb{T
 | 6 | <code>Quantum<wbr>Eraser<wbr>And<wbr>Entropy<wbr>.lean</code> | Franjas post-seleccionadas $`I_\pm`$, no-señalización $`I_+ + I_- = A_1^2 + A_2^2`$ y pureza $`\frac{1}{2} \le \mathrm{Tr}(\rho^2) \le 1`$ |
 | 7 | <code>Bell<wbr>CHSHAnd<wbr>Tsirelson<wbr>Bound<wbr>.lean</code> | Desigualdad escalar clásica LHV $`\vert S_{\mathrm{LHV}}\vert \le 2`$ frente al valor $`2\sqrt{2} > 2`$ |
 | 8 | <code>Master<wbr>Double<wbr>Slit<wbr>Synthesis<wbr>.lean</code> | Teorema de síntesis (`double_slit_phase_synthesis`) de módulos escalares y $`S^3`$ |
-| 9 | <code>Hilbert<wbr>Space<wbr>Pauli<wbr>Tsirelson<wbr>And<wbr>Marginals<wbr>.lean</code> | **Ley de Born en `ℂⁿ`, cotas conmutativa (`≤ 2`) vs. Tsirelson (`≤ 2√2`), saturación de Pauli `ℂ²⊗ℂ²` en `\|Φ⁺⟩`, y no-señalización marginal `U(2)`** |
+| 9 | <code>Hilbert<wbr>Space<wbr>Pauli<wbr>Tsirelson<wbr>And<wbr>Marginals<wbr>.lean</code> | **Ley de Born en `ℂⁿ`, cotas conmutativa (`≤ 2`) vs. Tsirelson (`≤ 2√2`), saturación de Pauli `ℂ²⊗ℂ²`, no-señalización marginal `U(d)` en `ℂ^m⊗ℂ^d` arbitrario y pureza reducida `Tr(ρ_A²) = ½(1 + D² + V²)`** |
 
 ---
 

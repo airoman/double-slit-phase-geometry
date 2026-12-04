@@ -24,12 +24,12 @@ keywords:
   - "Mathlib4"
   - "Formal Verification"
 abstract: >-
-  An 8-module unconditional Lean 4 + Mathlib4 formalization (6,584 Lake jobs, 0 sorry,
+  A 9-module unconditional Lean 4 + Mathlib4 formalization (6,588 Lake jobs, 0 sorry,
   strictly [propext, Classical.choice, Quot.sound]) of finite-dimensional two-slit quantum
-  interference on the Clifford Torus T^2 ⊂ S^3, certifying Born superposition, Englert–Greenberger–Yasin
-  wave–particle duality (V^2 + D^2 <= 1), exponential phase decoherence, 3-axis Bloch-sphere purity
-  invariance, quantum eraser no-signaling (I_+ + I_- = A_1^2 + A_2^2), universal qubit purity
-  bounds (1/2 <= Tr(rho^2) <= 1), and classical Bell–CHSH (|S| <= 2) vs. Tsirelson quantum violation (2*sqrt(2)).
+  interference on the Clifford Torus T^2 ⊂ S^3 and C^m ⊗ C^d Hilbert spaces, certifying Born superposition,
+  Englert–Greenberger–Yasin wave–particle duality (V^2 + D^2 <= 1), C^2 ⊗ C^d reduced purity decomposition
+  Tr(rho_A^2) = (1 + D^2 + V^2)/2, arbitrary-dimension C^m ⊗ C^d U(d) marginal no-signaling, and Tsirelson's
+  universal 2*sqrt(2) operator bound on C^n with Pauli C^2 ⊗ C^2 Bell saturation.
 references:
   - type: software
     title: "Riemann Dipolar Geometry: Stereographic North-Pole Compactification on S³ and Clifford Torus Phase Dynamics"
